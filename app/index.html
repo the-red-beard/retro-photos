@@ -438,7 +438,10 @@ const tg = window.Telegram?.WebApp;
 const IN_TG = !!tg && !!tg.platform && tg.platform!=='unknown';
 const P = new URLSearchParams(location.search);
 const closed = (P.get('closed') || '').split(',').filter(Boolean);
-const API = (P.get('api') || '').replace(/\/+$/,'');
+// Адрес бота для прямой отправки. Бот кладёт его в ссылку кнопки клавиатуры; у кнопки
+// меню бота и у ссылок параметров нет, поэтому запасной — публичный домен бота на Railway.
+// Без него заявка из такого входа не уходила: sendData работает только у кнопки клавиатуры.
+const API = (P.get('api') || 'https://retro-booking-bot-production.up.railway.app').replace(/\/+$/,'');
 // Пути относительные: мини-апп и все кадры лежат в одном репозитории (retro-photos),
 // с чужого домена картинки всё равно брать нельзя. Заодно всё открывается локально.
 const TH = '../th/';        // кадры залов и еды, ужатые до 560 px
@@ -1136,9 +1139,6 @@ const NY_GUESTS=[
   { value:'больше 50', uz:"50 dan ko'p", ru:'Больше 50', en:'Over 50' },
 ];
 const NY_PLATES=['olivie.jpg','myasnaya-tarelka.jpg','sigara-burek.jpg','frukty.jpg'];
-// bq=1 ставит бот, который сам принимает готовую новогоднюю заявку. Без него
-// (старый бот, или мини-апп открыт без параметров) ведём в выбор повода в боте.
-const BQ_FULL = P.get('bq') === '1';
 const NY_PHONE_KNOWN = KNOWN || /\d{4}/.test(P.get('ph')||'');
 const ny = { date:'', undecided:false, guests:null, phone:'', manual:false };
 
@@ -1704,20 +1704,9 @@ function renderHome(){
   });
 }
 
-// Вход в Новый год. Бот с bq=1 принимает готовую заявку — открываем экран
-// заявки здесь. Старый бот её не поймёт: тогда, как раньше, sendData {t:'banquet'}
-// закрывает приложение и бот показывает выбор повода; открытое не кнопкой
-// клавиатуры sendData молча пропускает, и мы ведём в бота ссылкой с меткой.
-let legacySent=false;
-function openNy(){
-  if(BQ_FULL || !IN_TG){ goTab('ny'); return; }
-  if(legacySent) return;
-  legacySent=true;
-  const link=BOT_URL+'?start=app_bq_'+lang;
-  try{ tg.sendData(JSON.stringify({t:'banquet', lang})); }catch(err){}
-  setTimeout(()=>{ legacySent=false;
-    try{ tg.openTelegramLink(link); tg.close(); }catch(err){ location.href=link; } }, 1500);
-}
+// Вход в Новый год: экран заявки здесь же, из любой точки входа. Бот с T-793
+// принимает готовую заявку и через sendData, и через POST /booking.
+function openNy(){ goTab('ny'); }
 
 // ── экран заявки на Новый год ───────────────────────────
 // Всё на одном экране: дата, гости, телефон (знакомому не показываем),
