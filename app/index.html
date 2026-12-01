@@ -8,452 +8,320 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{
-  --navy:#0E1B2A; --navy-2:#152436; --navy-3:#1D3048;
-  --gold:#C9A227; --gold-soft:#E0C36A; --gold-dim:rgba(201,162,39,.28);
-  --cream:#F2E8D5; --cream-2:#A9A08E;
-  --line:rgba(201,162,39,.20);
-  --err:#E8A091;   /* ошибка в поле профиля: мягкий красный, читается на тёмно-синем */
-  --r:14px;
-  /* высоту липкой полосы вкладок меряет JS: под ней приклеивается лента разделов меню */
-  --tabsH:47px;
+  /* синий и золото из логотипа, но золото только на главном действии и выбранном */
+  --bg:#0C141D; --bg-2:#131D28; --bg-3:#1B2735;
+  --gold:#C9A227; --gold-soft:#DDBE6A;
+  --cream:#F2E8D5; --muted:#A39C8E; --faint:#6F7885;
+  --line:rgba(242,232,213,.08);
+  --err:#E8A091;
+  --r:16px;
+  --tabsH:56px;
+  --pad:20px;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-html,body{margin:0; background:var(--navy); color:var(--cream)}
-body{
-  font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif; font-size:16px; line-height:1.5;
-  /* запас снизу — только под кнопку Telegram и вырез экрана, не 120px вслепую */
-  padding-bottom:calc(28px + env(safe-area-inset-bottom, 0px));
-  /* Колонка на всю высоту окна: иначе короткий шаг оставлял под собой
-     провал до кнопки Telegram, и подвал зависал посередине экрана. */
-  display:flex; flex-direction:column; min-height:100vh;
-  background-image:
-    radial-gradient(1100px 380px at 50% -160px, rgba(201,162,39,.10), transparent 70%),
-    linear-gradient(180deg, #0E1B2A 0%, #0B1522 100%);
-  background-attachment:fixed;
-}
-.wrap{padding:0 18px; flex:0 0 auto}
+html,body{margin:0; background:var(--bg); color:var(--cream)}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif; font-size:16px; line-height:1.5;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom, 0px)); min-height:100vh}
 @supports (height:100dvh){ body{min-height:100dvh} }
-
-/* шапка */
-/* Шапка забирает себе весь свободный остаток окна. На коротком шаге
-   (три кнопки «когда придёте») это фотография во весь экран вместо провала,
-   на длинном — ужимается до минимума и уступает место содержимому. */
-.hero{position:relative; margin:0 0 6px; flex:1 1 auto;
-  min-height:104px; max-height:60vh; overflow:hidden}
-/* На сетах, меню и залах содержимое длинное, и растянутая шапка только
-   отодвигала бы его вниз: там она сжата до узкой полосы с названием. */
-body:not(.tab-book) .hero{flex:0 0 auto; min-height:96px; max-height:96px}
-/* Абсолютом, а не height:100%: шапка тянется флексом, заданной высоты у неё
-   нет, и процент от «авто» браузер считать отказывается — картинка вставала
-   в натуральный размер, а остаток шапки оставался пустой заливкой. */
-.hero img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
-  display:block; opacity:.92}
-/* Затемняем только низ — ровно настолько, чтобы читался заголовок.
-   Сплошная вуаль поверх всего кадра превращала фотографию в тёмное пятно. */
-.hero::after{content:""; position:absolute; inset:0;
-  background:linear-gradient(180deg,
-    rgba(14,27,42,.10) 0%, rgba(14,27,42,.18) 42%,
-    rgba(14,27,42,.78) 82%, #0E1B2A 100%)}
-body:not(.tab-book) .hero::after{
-  background:linear-gradient(180deg, rgba(14,27,42,.34) 0%, rgba(14,27,42,.74) 58%, #0E1B2A 100%)}
-.hero .cap{position:absolute; left:18px; right:18px; bottom:14px; z-index:2}
-body:not(.tab-book) .hero .cap{bottom:10px}
-.brand{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:11px; letter-spacing:.22em;
-  text-transform:uppercase; color:var(--gold-soft); margin-bottom:5px}
-h1{font-family:"Playfair Display",Georgia,serif; font-size:clamp(21px, 6.2vw, 29px); line-height:1.1; margin:0; font-weight:700}
-.sub{color:var(--cream-2); font-size:14.5px; margin-top:6px}
-
-/* переключатель языка */
-.langbar{position:absolute; top:12px; right:14px; z-index:3; display:flex; gap:6px}
-.langbar button{
-  display:inline-flex; align-items:center; justify-content:center; min-height:34px;
-  border:1px solid var(--line); background:rgba(14,27,42,.72); color:var(--cream-2);
-  border-radius:99px; padding:0 12px; font-size:12px; font-family:inherit;
-  letter-spacing:.08em; text-transform:uppercase; cursor:pointer;
-  transition:opacity .12s, border-color .15s, color .15s;
-}
-.langbar button.on{border-color:var(--gold); color:var(--gold-soft)}
-.langbar button:active{opacity:.55}
-/* Кнопка профиля: круг с первой буквой имени (нет имени — силуэт) сразу
-   за языками. Круг 34 px в ряд с языками, зона нажатия шире на 5 px. */
-.langbar .me{
-  position:relative; width:34px; min-width:34px; height:34px; padding:0; margin-left:4px;
-  border-color:var(--gold-dim); color:var(--gold-soft); letter-spacing:0; text-transform:none;
-  font-family:"Playfair Display",Georgia,serif; font-size:15px; font-weight:700;
-}
-.langbar .me::before{content:""; position:absolute; inset:-5px -3px}
-.langbar .me svg{width:17px; height:17px}
-.langbar .me.on{background:var(--gold); border-color:var(--gold); color:#101A26}
-
-/* вкладки: бронь, сеты, меню, залы. Липнут к верху, поэтому уйти с меню
-   обратно в бронь можно с любой точки прокрутки. */
-.tabs{
-  position:sticky; top:0; z-index:7; display:flex; gap:5px; padding:5px 18px;
-  background:rgba(11,21,34,.93); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none;
-}
-.tabs::-webkit-scrollbar{display:none}
-/* Кнопка вкладки ростом в 44 px: это главная навигация, и мимо неё
-   промахивались на ходу. */
-.tabs button{
-  flex:1 1 auto; display:flex; align-items:center; justify-content:center; min-height:44px;
-  white-space:nowrap; border:1px solid transparent; background:transparent;
-  color:var(--cream-2); font-family:inherit; font-size:14px; padding:4px 10px;
-  border-radius:99px; cursor:pointer; transition:color .15s, background .15s, border-color .15s;
-}
-.tabs button.on{background:var(--navy-3); border-color:var(--gold-dim); color:var(--gold-soft); font-weight:600}
-.tabs button:active{background:var(--navy-2)}
-
-/* секции */
-section{margin-top:22px}
-/* Свой display у элемента (flex у строки блюда, у ленты разделов, у вкладки)
-   перебивал браузерное правило для hidden, и поиск по меню прятал разделы,
-   но оставлял на экране все блюда до единого. Гасим hidden поверх всего. */
 [hidden]{display:none !important}
+button{font-family:inherit}
+.wrap{padding:0 var(--pad)}
+.serif{font-family:"Playfair Display",Georgia,serif}
 
-/* индикатор шага */
-.progress{height:2px; background:var(--line); border-radius:2px; margin:14px 0 9px; overflow:hidden}
-.progress i{display:block; height:100%; width:0; background:var(--gold);
-  transition:width .22s ease}
-.stepline{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:11px;
-  letter-spacing:.16em; text-transform:uppercase; color:var(--gold-soft)}
-.label{
-  display:flex; align-items:center; gap:9px; font-size:12px; letter-spacing:.12em;
-  text-transform:uppercase; color:var(--gold-soft); margin-bottom:11px;
-}
-.label::after{content:""; flex:1; height:1px; background:var(--line)}
+/* ── первый экран ─────────────────────────────────────── */
+.cover{position:relative; height:min(64vh, 560px); min-height:380px; overflow:hidden}
+.cover img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 40%}
+.cover::after{content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(12,20,29,.55) 0%, rgba(12,20,29,0) 22%, rgba(12,20,29,0) 40%, rgba(12,20,29,.86) 78%, var(--bg) 100%)}
+.topline{position:absolute; z-index:2; top:0; left:0; right:0; display:flex; align-items:center;
+  justify-content:space-between; gap:12px; padding:12px 14px 0 var(--pad)}
+.brand{font-family:"Playfair Display",Georgia,serif; font-size:17px; font-weight:600; letter-spacing:.02em; color:var(--cream)}
+.cov-in{position:absolute; z-index:2; left:var(--pad); right:var(--pad); bottom:6px}
+.kicker{font-size:13px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-soft)}
+h1,h2{font-family:"Playfair Display",Georgia,serif; font-weight:700; margin:0; letter-spacing:-.01em}
+h1{font-size:clamp(32px, 10vw, 42px); line-height:1.05; margin-top:8px}
+.lead{font-size:16px; line-height:1.45; color:rgba(242,232,213,.86); margin:12px 0 0; max-width:30em}
+
+.ctas{display:grid; gap:10px; margin-top:24px}
+.btn{display:flex; align-items:center; justify-content:center; width:100%; min-height:56px; padding:0 18px;
+  border-radius:var(--r); font-size:17px; font-weight:600; cursor:pointer; border:0; text-align:center;
+  transition:transform .08s ease, opacity .15s}
+.btn:active{transform:scale(.985)}
+.btn-gold{background:var(--gold); color:#14110A}
+.btn-line{background:transparent; color:var(--cream); box-shadow:inset 0 0 0 1px rgba(242,232,213,.22)}
+
+.links{margin-top:34px}
+.link{display:flex; align-items:center; gap:14px; width:100%; padding:12px 0; border:0; background:none;
+  color:inherit; text-align:left; cursor:pointer; border-top:1px solid var(--line)}
+.link:last-child{border-bottom:1px solid var(--line)}
+.link img{width:56px; height:56px; border-radius:12px; object-fit:cover; flex:none; background:var(--bg-3)}
+.link .t{flex:1 1 auto; min-width:0}
+.link b{display:block; font-size:17px; font-weight:600}
+.link span{display:block; font-size:14px; color:var(--muted); line-height:1.35}
+.link::after{content:""; flex:none; width:9px; height:9px; border-right:1.6px solid var(--faint);
+  border-top:1.6px solid var(--faint); transform:rotate(45deg); margin-right:4px}
+footer{color:var(--muted); font-size:14px; line-height:1.6; margin:26px 0 8px}
+
+/* язык и профиль: текстом, без пилюль */
+.langbar{display:flex; align-items:center; gap:2px}
+.langbar button{min-width:40px; min-height:44px; padding:0 6px; border:0; background:none; cursor:pointer;
+  color:rgba(242,232,213,.62); font-size:13px; font-weight:600; letter-spacing:.06em}
+.langbar button.on{color:var(--cream); text-decoration:underline; text-decoration-color:var(--gold); text-underline-offset:6px; text-decoration-thickness:2px}
+.langbar .me{position:relative; width:44px; min-width:44px; height:44px; margin-left:4px; display:flex; align-items:center; justify-content:center;
+  color:var(--cream); font-family:"Playfair Display",Georgia,serif; font-size:16px; font-weight:700; letter-spacing:0}
+.langbar .me::after{content:""; position:absolute; inset:5px; border-radius:50%; background:rgba(12,20,29,.55);
+  box-shadow:inset 0 0 0 1px rgba(242,232,213,.28); z-index:-1}
+.langbar .me svg{width:18px; height:18px}
+
+/* ── верхняя полоса внутренних экранов ────────────────── */
+.topbar{position:sticky; top:0; z-index:7; display:flex; align-items:center; gap:4px; height:56px;
+  padding:0 var(--pad) 0 6px; background:rgba(12,20,29,.94); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px)}
+.topbar .back{width:44px; height:44px; border:0; background:none; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--cream)}
+.topbar .back::before{content:""; width:11px; height:11px; border-left:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); margin-left:5px}
+.topbar b{flex:1 1 auto; font-size:17px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.stepline{font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums}
+.progress{height:2px; background:var(--line); margin:0 calc(-1 * var(--pad)); overflow:hidden}
+.progress i{display:block; height:100%; width:0; background:var(--gold); transition:width .22s ease}
+
+/* ── шаги и выбор ─────────────────────────────────────── */
+section{margin-top:28px}
+.label{font-family:"Playfair Display",Georgia,serif; font-size:24px; font-weight:600; line-height:1.2; margin-bottom:14px; color:var(--cream)}
+.label .n{font-family:Inter,sans-serif; font-size:14px; font-weight:400; color:var(--muted); margin-left:8px}
+.sub{color:var(--muted); font-size:15px; margin-top:6px}
 .row{display:flex; flex-wrap:wrap; gap:8px}
-.chip{
-  border:1px solid var(--line); background:var(--navy-2); color:var(--cream);
-  padding:11px 16px; border-radius:99px; font-size:15px; font-family:inherit; cursor:pointer;
-  transition:transform .08s ease, background .15s, border-color .15s, color .15s;
-}
-.chip:active{transform:scale(.96)}
-.chip.on{background:var(--gold); border-color:var(--gold); color:#101A26; font-weight:600}
-.chip.wide{flex:1; min-width:98px; text-align:center}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.grid2 .span{grid-column:1 / -1}
+.chip{min-height:52px; padding:12px 16px; border:0; border-radius:14px; background:var(--bg-2); color:var(--cream);
+  font-size:16px; cursor:pointer; transition:transform .08s ease, background .15s, color .15s}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--gold); color:#14110A; font-weight:600}
+.chip.wide{flex:1; min-width:96px; text-align:center}
+#guests .chip{flex:1 0 calc(25% - 8px); min-width:64px}
 
-/* залы */
-.halls{display:grid; gap:10px}
-.hall{
-  position:relative; display:flex; gap:13px; align-items:center; padding:9px;
-  border:1px solid var(--line); border-radius:var(--r); background:var(--navy-2); cursor:pointer;
-  transition:border-color .15s, background .15s;
-}
-.hall.on{border-color:var(--gold); background:var(--navy-3)}
-.hall:active{background:var(--navy-3)}
-.hall.on::before{content:"✓"; position:absolute; top:9px; right:12px; color:var(--gold); font-size:14px}
-.hall img{width:92px; height:68px; object-fit:cover; border-radius:10px; flex-shrink:0; background:var(--navy-3)}
-.hall .nophoto{width:92px; height:68px; border-radius:10px; flex-shrink:0;
-  border:1px dashed var(--line); background:rgba(201,162,39,.05)}
-.hall b{display:block; font-size:15.5px; font-weight:600; font-family:"Playfair Display",Georgia,serif}
-.hall span{font-size:13px; color:var(--cream-2)}
+.halls{display:grid; gap:8px}
+.hall{position:relative; display:flex; gap:14px; align-items:center; padding:8px; border-radius:var(--r);
+  background:var(--bg-2); cursor:pointer; box-shadow:inset 0 0 0 1.5px transparent; transition:box-shadow .15s}
+.hall.on{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.hall.on::before{content:""; position:absolute; top:14px; right:14px; width:10px; height:6px;
+  border-left:2px solid var(--gold); border-bottom:2px solid var(--gold); transform:rotate(-45deg)}
+.hall img{width:92px; height:68px; object-fit:cover; border-radius:10px; flex-shrink:0; background:var(--bg-3)}
+.hall .nophoto{width:92px; height:68px; border-radius:10px; flex-shrink:0; background:var(--bg-3)}
+.hall b{display:block; font-size:16px; font-weight:600}
+.hall span{font-size:14px; color:var(--muted)}
 
-/* витрина сетов — стоит перед формой брони, палитра и радиусы те же,
-   что у карточек залов. Лента едет по горизонтали: семь карточек в столбик
-   увели бы выбор дня на второй экран. Полные карточки с составом живут
-   на вкладке «Сеты», данные у обеих витрин одни (массив SETS). */
-.setrow{
-  display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory;
-  /* лента выходит под края экрана, чтобы обрезанная карточка подсказывала прокрутку */
-  margin:0 -18px; padding:2px 18px 5px; scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;
-}
-.setrow::-webkit-scrollbar{display:none}
-.setcard{
-  flex:0 0 172px; scroll-snap-align:start; display:flex; flex-direction:column;
-  border:1px solid var(--line); border-radius:var(--r); background:var(--navy-2); overflow:hidden;
-  cursor:pointer; text-align:left; font-family:inherit; color:inherit; padding:0;
-  transition:transform .08s ease, border-color .15s;
-}
-.setcard:active, .setmore:active{transform:scale(.985)}
-.setcard img{width:100%; height:100px; object-fit:cover; display:block; background:var(--navy-3)}
-/* Кадра к сету пока нет — вместо пустой дырки мягкая заливка в той же палитре */
-.setcard .nophoto{height:100px; border-bottom:1px solid var(--line);
-  background:radial-gradient(120px 60px at 50% 120%, rgba(201,162,39,.16), transparent 70%), var(--navy-3)}
-.setcard .in{padding:9px 12px 11px; display:flex; flex-direction:column; gap:3px; flex:1}
-.setcard .when{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:10.5px;
-  letter-spacing:.14em; text-transform:uppercase; color:var(--cream-2)}
-.setcard b{font-family:"Playfair Display",Georgia,serif; font-size:15px; font-weight:600; line-height:1.2}
-.setcard .gift{font-size:12px; color:var(--cream-2); line-height:1.3}
-.setcard .price{margin-top:auto; padding-top:6px; color:var(--gold-soft);
-  font-size:14.5px; font-weight:600}
-/* последняя плитка ленты уводит на полную витрину */
-.setmore{
-  flex:0 0 112px; scroll-snap-align:start; display:flex; align-items:center; justify-content:center;
-  text-align:center; padding:12px; border:1px dashed var(--line); border-radius:var(--r);
-  background:transparent; color:var(--gold-soft); font-family:inherit; font-size:13.5px; cursor:pointer;
-}
-
-/* поля */
-input[type=text], input[type=date], input[type=search]{
-  width:100%; padding:13px 15px; border:1px solid var(--line); border-radius:var(--r);
-  background:var(--navy-2); color:var(--cream); font-size:16px; font-family:inherit;
-}
-/* Без этого значок календаря рисовался чёрным по тёмно-синему и почти пропадал,
-   а сам выпадающий календарь открывался белым посреди тёмного экрана. */
+input[type=text], input[type=date], input[type=search], input[type=tel]{
+  width:100%; min-height:52px; padding:13px 15px; border:0; border-radius:14px; background:var(--bg-2);
+  color:var(--cream); font-size:16px; font-family:inherit; box-shadow:inset 0 0 0 1px transparent}
 input[type=date]{color-scheme:dark}
-input::placeholder{color:#6E7B8C}
-input:focus{outline:none; border-color:var(--gold)}
+input::placeholder{color:var(--faint)}
+input:focus{outline:none; box-shadow:inset 0 0 0 1.5px var(--gold)}
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none; height:16px; width:16px;
-  background:var(--cream-2); cursor:pointer;
-  -webkit-mask:radial-gradient(circle,#000 42%,transparent 44%) no-repeat center/100% 100%}
-.phone-btn{
-  width:100%; padding:15px; border:1px solid var(--gold); border-radius:var(--r);
-  background:transparent; color:var(--gold-soft); font-size:15.5px; font-weight:500;
-  font-family:inherit; cursor:pointer;
-}
-.phone-btn:active{background:var(--navy-3)}
-.got{
-  background:var(--navy-2); border:1px solid var(--gold); color:var(--gold-soft);
-  text-align:center; padding:14px; border-radius:var(--r); font-size:15.5px;
-}
-.bqentry{display:flex; align-items:center; gap:12px; margin-top:14px; padding:8px 12px 8px 8px;
-  border:1px solid var(--gold); border-radius:var(--r); background:var(--navy-2);
-  color:var(--cream); text-decoration:none; cursor:pointer}
-.bqentry img{flex:none; width:52px; height:52px; border-radius:9px; object-fit:cover}
-.bqentry div{flex:1 1 auto; min-width:0}
-.bqentry b{display:block; font-size:15px; font-weight:600; color:var(--gold-soft)}
-.bqentry span{display:block; font-size:12.5px; line-height:1.35; color:var(--cream-2)}
-.bqentry::after{content:"›"; flex:none; font-size:22px; line-height:1; color:var(--gold-soft)}
-.hint{font-size:12.5px; color:var(--cream-2); margin-top:8px}
-/* Запасной путь для телефона: по нему промахивались, потому что ссылка
-   была ровно в строку текста. Теперь у неё полноценная высота нажатия. */
-.hint.tap{
-  display:inline-flex; align-items:center; min-height:44px; margin-top:0;
-  color:var(--gold-soft); cursor:pointer; text-decoration:underline; text-underline-offset:3px;
-}
-.hint.tap:active{color:var(--gold)}
+  background:var(--muted); cursor:pointer; -webkit-mask:radial-gradient(circle,#000 42%,transparent 44%) no-repeat center/100% 100%}
+.phone-btn{width:100%; min-height:52px; padding:0 16px; border:0; border-radius:14px; background:var(--bg-2);
+  color:var(--cream); font-size:16px; font-weight:500; cursor:pointer}
+.phone-btn:active{background:var(--bg-3)}
+.got{background:var(--bg-2); color:var(--cream); padding:15px; border-radius:14px; font-size:16px}
+.hint{font-size:14px; color:var(--muted); margin-top:8px}
+.hint.tap{display:inline-flex; align-items:center; min-height:44px; margin-top:2px; color:var(--cream);
+  cursor:pointer; text-decoration:underline; text-decoration-color:rgba(242,232,213,.35); text-underline-offset:4px}
 
-/* ── вкладка «Сеты»: полная карточка с составом ───────── */
-.setfull{display:grid; gap:14px; margin-top:16px}
-.setbig{border:1px solid var(--line); border-radius:var(--r); background:var(--navy-2); overflow:hidden;
-  transition:border-color .5s ease}
-/* Пришли сюда тапом по ленте на шаге брони — на секунду обводим тот сет,
-   иначе гость видит просто список и не понимает, куда попал. */
-.setbig.flash{border-color:var(--gold)}
-.setbig>img{width:100%; height:168px; object-fit:cover; display:block; background:var(--navy-3)}
-.setbig .nophoto{height:96px; border-bottom:1px solid var(--line);
-  background:radial-gradient(180px 90px at 50% 120%, rgba(201,162,39,.16), transparent 70%), var(--navy-3)}
-.setbig .in{padding:13px 15px 15px}
-.setbig .when{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:10.5px;
-  letter-spacing:.14em; text-transform:uppercase; color:var(--gold-soft)}
-.setbig h3{font-family:"Playfair Display",Georgia,serif; font-size:19px; font-weight:600;
-  margin:5px 0 0; line-height:1.15}
-.setbig .who{font-size:12.5px; color:var(--cream-2); margin-top:3px}
-.setbig .made{font-size:14px; color:var(--cream); margin-top:9px; line-height:1.45}
-.setbig .gift{font-size:13.5px; color:var(--gold-soft); margin-top:7px; line-height:1.4}
-.setbig .pr{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; margin-top:11px}
-.setbig .pr b{font-size:18px; color:var(--gold-soft); font-family:"Playfair Display",Georgia,serif}
-.setbig .pr span{font-size:12.5px; color:var(--cream-2)}
-.ghost{
-  margin-top:12px; width:100%; padding:12px; border:1px solid var(--gold-dim); border-radius:12px;
-  background:transparent; color:var(--gold-soft); font-family:inherit; font-size:14.5px; cursor:pointer;
-}
-.ghost:active{background:var(--navy-3)}
-
-/* ── вкладка «Меню» ───────────────────────────────────── */
-.msearch{margin-top:16px}
-/* Лента разделов липнет прямо под вкладками: на 139 позициях это
-   единственный способ попасть в нужный раздел без долгой прокрутки. */
-.rail{
-  position:sticky; top:var(--tabsH); z-index:6; display:flex; gap:7px; overflow-x:auto;
-  margin:12px -18px 0; padding:7px 18px; scrollbar-width:none;
-  background:rgba(11,21,34,.94); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line);
-}
-.rail::-webkit-scrollbar{display:none}
-.rail button{
-  display:flex; align-items:center; min-height:38px; flex:0 0 auto;
-  white-space:nowrap; border:1px solid var(--line); background:var(--navy-2); color:var(--cream-2);
-  font-family:inherit; font-size:13px; padding:0 14px; border-radius:99px; cursor:pointer;
-  transition:background .15s, border-color .15s, color .15s;
-}
-.rail button.on{background:var(--gold); border-color:var(--gold); color:#101A26; font-weight:600}
-.rail button:active{border-color:var(--gold)}
-.msec{padding-top:6px}
-.mtitle{
-  display:flex; align-items:baseline; gap:9px; flex-wrap:wrap;
-  margin:20px 0 4px; padding-top:6px;
-}
-.mtitle b{font-family:"Playfair Display",Georgia,serif; font-size:19px; font-weight:600}
-.mtitle .mtime{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:10.5px;
-  letter-spacing:.1em; text-transform:uppercase; color:var(--cream-2)}
-.mgh{font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold-soft);
-  margin:14px 0 2px}
-.dish{display:flex; gap:12px; padding:11px 0; border-bottom:1px solid rgba(201,162,39,.10)}
-.dish img, .dish .ph{
-  width:56px; height:56px; border-radius:10px; flex:0 0 56px; object-fit:cover;
-  background:var(--navy-3);
-}
-.dish .ph{border:1px solid var(--line);
-  background:radial-gradient(28px 28px at 50% 120%, rgba(201,162,39,.18), transparent 70%), var(--navy-3)}
-.dish .t{flex:1 1 auto; min-width:0}
-.dish .hd{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
-.dish .n{font-size:15px; font-weight:500; line-height:1.25}
-.dish .n i{font-style:normal; color:var(--gold); font-size:12px; margin-left:5px}
-.dish .p{white-space:nowrap; color:var(--gold-soft); font-size:14.5px; font-weight:600}
-.dish .d{font-size:12.5px; color:var(--cream-2); line-height:1.35; margin-top:3px}
-.dish .nt{font-size:11.5px; color:var(--gold-soft); opacity:.8; margin-top:3px}
-.mempty{text-align:center; color:var(--cream-2); padding:34px 0; font-size:14.5px}
-
-/* ── вкладка «Залы» ───────────────────────────────────── */
-.zone{border:1px solid var(--line); border-radius:var(--r); background:var(--navy-2);
-  overflow:hidden; margin-top:14px}
-.shots{display:flex; gap:8px; overflow-x:auto; scroll-snap-type:x mandatory;
-  padding:8px; scroll-padding-left:8px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
-.shots::-webkit-scrollbar{display:none}
-.shots img{flex:0 0 76%; height:168px; object-fit:cover; border-radius:10px;
-  scroll-snap-align:start; background:var(--navy-3)}
-.zone .in{padding:4px 15px 15px}
-.zone h3{font-family:"Playfair Display",Georgia,serif; font-size:19px; font-weight:600; margin:6px 0 0}
-.zone p{font-size:14px; color:var(--cream-2); margin:6px 0 0; line-height:1.45}
-
-/* итог */
-.summary{
-  margin-top:26px; border:1px solid var(--line); border-radius:var(--r);
-  background:var(--navy-2); overflow:hidden;
-}
-.summary .head{
-  padding:11px 16px; border-bottom:1px solid var(--line); font-size:12px; letter-spacing:.12em;
-  text-transform:uppercase; color:var(--gold-soft);
-}
-.summary .body{padding:6px 16px 13px}
-.summary div.line{display:flex; justify-content:space-between; gap:14px; padding:7px 0; font-size:15px}
-.summary .line span:first-child{color:var(--cream-2)}
+.summary{margin-top:28px; border-radius:var(--r); background:var(--bg-2); overflow:hidden}
+.summary .head{padding:14px 16px 4px; font-size:14px; color:var(--muted)}
+.summary .body{padding:0 16px 12px}
+.summary div.line{display:flex; justify-content:space-between; gap:14px; padding:7px 0; font-size:16px}
+.summary .line span:first-child{color:var(--muted)}
 .summary .line span:last-child{text-align:right}
-.note{
-  border:1px solid var(--line); border-left:2px solid var(--gold); border-radius:10px;
-  padding:11px 14px; font-size:14px; color:var(--cream-2); margin-top:11px; background:var(--navy-2);
-}
-/* Телефон в подписи — ссылка: по банкету звонят прямо отсюда. */
-a.tel{display:inline-block; padding:7px 0; color:var(--gold-soft);
-  text-decoration:none; border-bottom:1px solid var(--gold-dim)}
-a.tel:active{color:var(--gold); border-color:var(--gold)}
-footer{text-align:center; color:var(--cream-2); font-size:12.5px; margin:24px 0 4px}
+.note{border-radius:12px; padding:12px 14px; font-size:15px; color:var(--muted); margin-top:14px; background:var(--bg-2)}
+a.tel{color:var(--cream); text-decoration:underline; text-decoration-color:rgba(242,232,213,.35); text-underline-offset:3px; padding:6px 0; display:inline-block}
 
-/* ── профиль гостя ────────────────────────────────────── */
-/* счётчик справа от линии в подписи раздела: «2 из 5», «по желанию» */
-.label .n{order:1; font-size:12px; letter-spacing:.04em; text-transform:none; color:var(--cream-2)}
-.pcard{
-  margin-top:16px; padding:16px; border:1px solid var(--line); border-radius:var(--r);
-  background:radial-gradient(280px 130px at 100% 0%, rgba(201,162,39,.13), transparent 70%), var(--navy-2);
-}
-.pwho{display:flex; align-items:center; gap:13px}
-.pava{
-  width:54px; height:54px; flex:0 0 54px; border-radius:50%; border:1px solid var(--gold);
-  display:flex; align-items:center; justify-content:center; background:var(--navy-3);
-  font-family:"Playfair Display",Georgia,serif; font-size:24px; font-weight:700; color:var(--gold-soft);
-}
+/* ── Новый год ────────────────────────────────────────── */
+.nyhead{padding-top:6px}
+.nyhead h2{font-size:clamp(34px, 10.5vw, 44px); line-height:1.05}
+.nyhead .lead{color:var(--muted)}
+.plates{display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:18px}
+.plate{margin:0; text-align:center}
+.plate img{width:100%; aspect-ratio:1; object-fit:cover; border-radius:14px; display:block; background:var(--bg-2)}
+.plate figcaption{font-size:12.5px; line-height:1.25; color:var(--muted); margin-top:6px}
+.plates-note{font-size:14px; color:var(--muted); margin-top:12px}
+.nymore{display:inline-flex; align-items:center; min-height:44px; color:var(--cream); font-size:15px;
+  text-decoration:underline; text-decoration-color:rgba(242,232,213,.35); text-underline-offset:4px; margin-top:4px}
+
+/* ── сеты, меню, залы ─────────────────────────────────── */
+.pagehead{font-size:clamp(28px, 8.6vw, 36px); line-height:1.1; margin-top:8px}
+.setfull{display:grid; gap:14px; margin-top:20px}
+.setbig{border-radius:var(--r); background:var(--bg-2); overflow:hidden; box-shadow:inset 0 0 0 1.5px transparent; transition:box-shadow .5s ease}
+.setbig.flash{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.setbig>img{width:100%; height:180px; object-fit:cover; display:block; background:var(--bg-3)}
+.setbig .nophoto{height:96px; background:var(--bg-3)}
+.setbig .in{padding:14px 16px 16px}
+.setbig .when{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
+.setbig h3{font-family:"Playfair Display",Georgia,serif; font-size:21px; font-weight:600; margin:4px 0 0; line-height:1.15}
+.setbig .who{font-size:14px; color:var(--muted); margin-top:3px}
+.setbig .made{font-size:15px; margin-top:9px; line-height:1.45}
+.setbig .gift{font-size:14px; color:var(--muted); margin-top:7px; line-height:1.4}
+.setbig .pr{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; margin-top:12px}
+.setbig .pr b{font-size:19px; font-weight:600}
+.setbig .pr span{font-size:14px; color:var(--muted)}
+.ghost{margin-top:14px; width:100%; min-height:48px; padding:0 12px; border:0; border-radius:12px;
+  background:transparent; color:var(--cream); box-shadow:inset 0 0 0 1px rgba(242,232,213,.22); font-size:15px; cursor:pointer}
+.ghost:active{background:var(--bg-3)}
+
+.msearch{margin-top:18px}
+.rail{position:sticky; top:var(--tabsH); z-index:6; display:flex; gap:6px; overflow-x:auto;
+  margin:12px calc(-1 * var(--pad)) 0; padding:6px var(--pad) 8px; scrollbar-width:none;
+  background:rgba(12,20,29,.94); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px)}
+.rail::-webkit-scrollbar{display:none}
+.rail button{display:flex; align-items:center; min-height:40px; flex:0 0 auto; white-space:nowrap; border:0;
+  background:var(--bg-2); color:var(--muted); font-size:14px; padding:0 14px; border-radius:99px; cursor:pointer}
+.rail button.on{background:var(--cream); color:var(--bg); font-weight:600}
+.msec{padding-top:6px}
+.mtitle{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; margin:24px 0 4px; padding-top:6px}
+.mtitle b{font-family:"Playfair Display",Georgia,serif; font-size:22px; font-weight:600}
+.mtitle .mtime{font-size:13px; color:var(--muted)}
+.mgh{font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:16px 0 2px}
+.dish{display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line)}
+.dish img, .dish .ph{width:60px; height:60px; border-radius:12px; flex:0 0 60px; object-fit:cover; background:var(--bg-2)}
+.dish .t{flex:1 1 auto; min-width:0}
+.dish .hd{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 10px}
+.dish .n{font-size:16px; font-weight:500; line-height:1.25}
+.dish .n i{font-style:normal; color:var(--gold-soft); font-size:12px; margin-left:5px}
+.dish .p{white-space:nowrap; font-size:15px; font-weight:600}
+.dish .d{font-size:14px; color:var(--muted); line-height:1.35; margin-top:3px}
+.dish .nt{font-size:13px; color:var(--muted); margin-top:3px}
+.mempty{text-align:center; color:var(--muted); padding:34px 0; font-size:15px}
+
+.zone{border-radius:var(--r); background:var(--bg-2); overflow:hidden; margin-top:14px}
+.shots{display:flex; gap:6px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.shots::-webkit-scrollbar{display:none}
+.shots img{flex:0 0 84%; height:190px; object-fit:cover; scroll-snap-align:start; background:var(--bg-3)}
+.zone .in{padding:12px 16px 16px}
+.zone h3{font-family:"Playfair Display",Georgia,serif; font-size:21px; font-weight:600; margin:2px 0 0}
+.zone p{font-size:15px; color:var(--muted); margin:6px 0 0; line-height:1.45}
+
+/* ── профиль ──────────────────────────────────────────── */
+.pcard{margin-top:12px; padding:18px; border-radius:var(--r); background:var(--bg-2)}
+.pwho{display:flex; align-items:center; gap:14px}
+.pava{width:56px; height:56px; flex:0 0 56px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:var(--bg-3); font-family:"Playfair Display",Georgia,serif; font-size:24px; font-weight:700; color:var(--cream)}
 .pava svg{width:26px; height:26px}
 .pwho .t{flex:1 1 auto; min-width:0}
-.pname{font-family:"Playfair Display",Georgia,serif; font-size:19px; font-weight:600; line-height:1.2;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.pname.empty{color:var(--cream-2); font-weight:400}
-.pcount{font-size:13px; color:var(--cream-2); margin-top:3px}
-.pstat{margin-top:15px; padding-top:14px; border-top:1px solid var(--line)}
-.plevel{font-family:"Playfair Display",Georgia,serif; font-size:clamp(26px, 8.4vw, 33px); font-weight:700;
-  line-height:1.1; color:var(--gold-soft); margin-top:5px}
-.pbar{height:6px; border-radius:6px; background:rgba(201,162,39,.16); overflow:hidden; margin-top:14px}
-.pbar i{display:block; height:100%; border-radius:6px;
-  background:linear-gradient(90deg, var(--gold), var(--gold-soft)); transition:width .3s ease}
-.pnext{font-size:13.5px; color:var(--cream-2); margin-top:8px}
-.pmax{font-size:14px; color:var(--cream); margin-top:9px; line-height:1.45}
-/* значки: открытый — золотой медальон и галочка, закрытый — пунктир и подсказка */
+.pname{font-family:"Playfair Display",Georgia,serif; font-size:21px; font-weight:600; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pname.empty{color:var(--muted); font-weight:400}
+.pcount{font-size:14px; color:var(--muted); margin-top:3px}
+.pstat{margin-top:16px; padding-top:14px; border-top:1px solid var(--line)}
+.plevel{font-family:"Playfair Display",Georgia,serif; font-size:clamp(26px, 8.4vw, 33px); font-weight:700; line-height:1.1; margin-top:5px}
+.pbar{height:6px; border-radius:6px; background:var(--bg-3); overflow:hidden; margin-top:14px}
+.pbar i{display:block; height:100%; border-radius:6px; background:var(--gold); transition:width .3s ease}
+.pnext{font-size:14px; color:var(--muted); margin-top:8px}
+.pmax{font-size:15px; margin-top:9px; line-height:1.45}
 .badges{display:grid; gap:8px}
-.badge{display:flex; align-items:center; gap:12px; padding:10px 12px;
-  border:1px solid var(--line); border-radius:12px; background:var(--navy-2)}
-.badge .md{
-  width:44px; height:44px; flex:0 0 44px; border-radius:50%; border:1px solid var(--gold);
-  display:flex; align-items:center; justify-content:center; color:var(--gold-soft);
-  background:radial-gradient(circle at 50% 28%, rgba(224,195,106,.30), rgba(201,162,39,.07) 70%);
-  font-family:"Playfair Display",Georgia,serif; font-size:17px; font-weight:700;
-  font-variant-numeric:lining-nums;   /* у Playfair цифры по умолчанию «старые», 1 ниже 3 */
-}
+.badge{display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:14px; background:var(--bg-2)}
+.badge .md{width:44px; height:44px; flex:0 0 44px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  color:var(--gold-soft); background:var(--bg-3); font-family:"Playfair Display",Georgia,serif; font-size:17px; font-weight:700; font-variant-numeric:lining-nums}
 .badge .md svg{width:22px; height:22px}
 .badge .t{flex:1 1 auto; min-width:0}
 .badge b{display:block; font-size:15px; font-weight:600; line-height:1.25}
-.badge .t span{display:block; font-size:12.5px; color:var(--cream-2); line-height:1.35; margin-top:2px}
-.badge .end{flex:0 0 auto; color:var(--gold); font-family:"IBM Plex Mono",ui-monospace,monospace;
-  font-size:12px; letter-spacing:.04em}
+.badge .t span{display:block; font-size:13.5px; color:var(--muted); line-height:1.35; margin-top:2px}
+.badge .end{flex:0 0 auto; color:var(--gold-soft); font-size:13px}
 .badge .end svg{width:18px; height:18px; display:block}
-.badge.off{background:transparent}
-.badge.off .md{border-style:dashed; border-color:var(--gold-dim); background:transparent; color:var(--cream-2); opacity:.6}
-.badge.off b{color:var(--cream-2); font-weight:500}
-.badge.off .end{color:var(--cream-2); opacity:.75}
-/* заполненность: кольцо с процентом и что осталось */
+.badge.off{background:transparent; box-shadow:inset 0 0 0 1px var(--line)}
+.badge.off .md{background:transparent; color:var(--faint)}
+.badge.off b{color:var(--muted); font-weight:500}
+.badge.off .end{color:var(--faint)}
 .pfill{display:flex; align-items:center; gap:13px}
 .ring{position:relative; width:54px; height:54px; flex:0 0 54px}
 .ring svg{width:100%; height:100%; transform:rotate(-90deg); display:block}
 .ring circle{fill:none; stroke-width:4}
-.ring .bg{stroke:rgba(201,162,39,.16)}
+.ring .bg{stroke:var(--bg-3)}
 .ring .fg{stroke:var(--gold); stroke-linecap:round; transition:stroke-dashoffset .3s ease}
-.ring b{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-  font-size:13px; font-weight:600; color:var(--gold-soft)}
+.ring b{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600}
 .pfill .t{min-width:0}
-.pfill .t b{display:block; font-size:15px; font-weight:600}
-.pfill .t span{display:block; font-size:13px; color:var(--cream-2); margin-top:2px}
-.flabel{display:flex; justify-content:space-between; align-items:baseline; gap:10px;
-  font-size:13px; color:var(--cream-2); margin:18px 0 7px}
-.flabel i{font-style:normal; font-size:12px; color:#6E7B8C}
-/* сохранённый номер: видны только последние четыре цифры */
-.pphone{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 12px;
-  padding:0 14px; border:1px solid var(--line); border-radius:var(--r); background:var(--navy-2)}
-.pphone .mask{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:15.5px; letter-spacing:.06em;
-  color:var(--cream); padding:12px 0}
-.pphone .pchange{flex:none; appearance:none; -webkit-appearance:none; font:inherit; font-size:13.5px; font-weight:600;
-  padding:8px 14px; border-radius:999px; border:1px solid var(--gold-dim); background:rgba(201,162,39,.08);
-  color:var(--gold-soft); cursor:pointer; text-decoration:none; line-height:1.2}
-.pphone .pchange:active{background:var(--gold); border-color:var(--gold); color:#101A26}
-input.bad{border-color:var(--err)}
-.perr{font-size:12.5px; color:var(--err); margin-top:7px}
+.pfill .t b{display:block; font-size:16px; font-weight:600}
+.pfill .t span{display:block; font-size:14px; color:var(--muted); margin-top:2px}
+.flabel{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:14px; color:var(--muted); margin:18px 0 7px}
+.flabel i{font-style:normal; font-size:13px; color:var(--faint)}
+.pphone{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 12px; padding:0 14px; border-radius:14px; background:var(--bg-2)}
+.pphone .mask{font-size:16px; letter-spacing:.04em; padding:14px 0; font-variant-numeric:tabular-nums}
+.pphone .pchange{flex:none; appearance:none; -webkit-appearance:none; font:inherit; font-size:14px; font-weight:600; min-height:40px;
+  padding:0 14px; border-radius:999px; border:0; background:var(--bg-3); color:var(--cream); cursor:pointer}
+input.bad{box-shadow:inset 0 0 0 1.5px var(--err)}
+.perr{font-size:13.5px; color:var(--err); margin-top:7px}
 
-/* Узкие телефоны (360 px и уже): ужимаем то, что первым упирается в край. */
 @media (max-width:374px){
-  .wrap{padding:0 14px}
-  .setrow, .rail{margin-left:-14px; margin-right:-14px; padding-left:14px; padding-right:14px}
-  .tabs{padding-left:14px; padding-right:14px; gap:4px}
-  .tabs button{font-size:13px; padding:4px 8px}
-  .chip{padding:10px 13px; font-size:14.5px}
-  .dish img, .dish .ph{width:50px; height:50px; flex-basis:50px}
-  .dish .n{font-size:14.5px}
-  .hero .cap{left:14px; right:14px}
-  /* На 320 px кнопки языка наезжали на строку «RETRO MILLIY» в сжатой
-     шапке сетов, меню и залов: ужимаем их по ширине, высоту нажатия не трогаем. */
-  .langbar{right:10px; gap:4px}
-  .langbar button{padding:0 9px}
+  :root{--pad:16px}
+  .chip{padding:10px 12px}
+  .plate figcaption{font-size:11.5px}
+  .langbar button{min-width:34px; padding:0 4px}
 }
+@media (min-width:600px){ .wrap, .cov-in{max-width:560px; margin-left:auto; margin-right:auto} }
 </style>
 </head>
-<body class="tab-book">
+<body class="tab-home">
 
-<div class="hero">
-  <img src="../img/terrasa-12-zal-vecherom.jpg" alt="">
-  <div class="langbar" id="langbar"></div>
-  <div class="cap">
-    <div class="brand">Retro Milliy</div>
-    <h1 id="h1"></h1>
+<!-- ── первый экран: Новый год главным действием, стол вторым ── -->
+<div class="tabpage" data-tab="home">
+  <div class="cover">
+    <img src="../img/muzyk-01-bankentnyy-stol-zerkala.jpg" alt="" fetchpriority="high">
+    <div class="topline"><span class="brand">Retro Milliy</span><div class="langbar" id="langbar"></div></div>
+    <div class="cov-in">
+      <div class="kicker" id="hKicker"></div>
+      <h1 id="hTitle"></h1>
+      <p class="lead" id="hLead"></p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="ctas">
+      <button class="btn btn-gold" id="goNy" type="button"></button>
+      <button class="btn btn-line" id="goBook" type="button"></button>
+    </div>
+    <nav class="links" id="links"></nav>
+    <footer id="foot"></footer>
   </div>
 </div>
 
-<nav class="tabs" id="tabs"></nav>
+<!-- Внутренние экраны: назад и заголовок. Кнопка «Назад» Telegram делает то же. -->
+<header class="topbar" id="topbar" hidden>
+  <button class="back" id="backBtn" type="button"></button>
+  <b id="barTitle"></b>
+  <span class="stepline" id="stepline"></span>
+</header>
 
 <div class="wrap">
 
-<!-- ── бронь ─────────────────────────────────────────── -->
-<div class="tabpage" data-tab="book">
+<!-- ── Новый год: дата, гости, телефон, одна кнопка ─────── -->
+<div class="tabpage" data-tab="ny" hidden>
+  <div class="nyhead">
+    <h2 id="nyTitle"></h2>
+    <p class="lead" id="nyLead"></p>
+    <div class="plates" id="plates"></div>
+    <div class="plates-note" id="platesNote"></div>
+    <a class="nymore" id="nyMore" href="https://retro-milliy.uz/new-year" target="_blank" rel="noopener"></a>
+  </div>
+  <section>
+    <div class="label" id="lNyWhen"></div>
+    <div class="grid2" id="nyWhen"></div>
+  </section>
+  <section>
+    <div class="label" id="lNyGuests"></div>
+    <div class="grid2" id="nyGuests"></div>
+  </section>
+  <section id="nyPhoneSection">
+    <div class="label" id="lNyPhone"></div>
+    <div id="nyPhoneBox"></div>
+  </section>
+  <div class="note" id="nyNote"></div>
+  <div class="note" id="nyNoTg" hidden></div>
+  <div class="note" id="nySendErr" hidden></div>
+</div>
+
+<!-- ── бронь стола ───────────────────────────────────── -->
+<div class="tabpage" data-tab="book" hidden>
   <div class="progress"><i id="bar"></i></div>
-  <div class="stepline" id="stepline"></div>
-  <div class="sub" id="sub"></div>
+  <div class="sub" id="sub" hidden></div>
   <!-- Вне Telegram нет ни кнопки «Далее», ни отправки: объясняем, куда идти -->
   <div class="note" id="noTg" hidden></div>
 
   <div class="page" data-step="1">
-    <!-- Вход в заявку на Новый год и банкет, сама заявка идёт в боте.
-         Одна строка: первое действие брони остаётся на первом экране. -->
-    <a class="bqentry" id="bqEntry">
-      <img src="../sq/fasad-02-koridor-neon.jpg" alt="" decoding="async">
-      <div><b id="bqTitle"></b><span id="bqSub"></span></div>
-    </a>
     <section>
       <div class="label"><span id="l1"></span></div>
       <div class="row" id="days"></div>
@@ -462,17 +330,8 @@ input.bad{border-color:var(--err)}
     <section id="timeSection" hidden>
       <div class="label"><span id="l2"></span></div>
       <div class="row" id="parts"></div>
-      <div class="row" id="slots" style="margin-top:9px"></div>
+      <div class="row" id="slots" style="margin-top:8px"></div>
       <div class="note" id="closedNote" style="display:none"></div>
-    </section>
-    <!-- Витрина сетов стоит после дня и времени: первое действие брони
-         должно быть видно без прокрутки, а сеты гость встречает сразу
-         под ним, пока выбирает день. -->
-    <section id="setsSection">
-      <div class="label"><span id="lSets"></span></div>
-      <div class="hint" id="setsLead" style="margin-top:0; margin-bottom:10px"></div>
-      <div class="setrow" id="sets"></div>
-      <div class="hint" id="setsFoot"></div>
     </section>
   </div>
 
@@ -513,6 +372,7 @@ input.bad{border-color:var(--err)}
 
 <!-- ── сеты ──────────────────────────────────────────── -->
 <div class="tabpage" data-tab="sets" hidden>
+  <h2 class="pagehead" id="setsHead"></h2>
   <div class="sub" id="setsPageLead"></div>
   <div class="setfull" id="setsFull"></div>
   <div class="note" id="setsPageFoot"></div>
@@ -520,6 +380,7 @@ input.bad{border-color:var(--err)}
 
 <!-- ── меню ──────────────────────────────────────────── -->
 <div class="tabpage" data-tab="menu" hidden>
+  <h2 class="pagehead" id="menuHead"></h2>
   <div class="sub" id="menuLead"></div>
   <div class="msearch"><input type="search" id="mSearch" autocomplete="off" enterkeyhint="search"></div>
   <div class="rail" id="rail"></div>
@@ -529,6 +390,7 @@ input.bad{border-color:var(--err)}
 
 <!-- ── залы ──────────────────────────────────────────── -->
 <div class="tabpage" data-tab="halls" hidden>
+  <h2 class="pagehead" id="hallsHead"></h2>
   <div class="sub" id="hallsLead"></div>
   <div id="zones"></div>
 </div>
@@ -562,7 +424,6 @@ input.bad{border-color:var(--err)}
   <div class="note" id="pErr" hidden></div>
 </div>
 
-<footer id="foot"></footer>
 </div>
 
 <script>
@@ -614,6 +475,21 @@ const T = {
     sendErr:"Arizani yuborib bo'lmadi. Internetni tekshirib, yana bir bor bosing yoki qo'ng'iroq qiling: (71) 269-30-05",
     noTg:"Arizani faqat Telegram orqali yuborish mumkin: @retro_milliy_bot botini oching yoki qo'ng'iroq qiling: (71) 269-30-05",
     foot:"Retro Milliy · Oltintepa 28 · har kuni 9:00–23:00",
+    // первый экран и Новый год. Цены, состав стола и программа — как в боте
+    // (bq_hub, bq_ny) и на лендинге /new-year; даты вечера там нет, здесь тоже.
+    home:{ kicker:"Yangi yil", title:"Yangi yilni Retro Milliyda kutib oling",
+      lead:"6 yoki 10 mehmonga bayram dasturxoni. Bir mehmon uchun 600 000 yoki 750 000 so'm.",
+      ny:"Yangi yil: band qilish", table:"Stol band qilish",
+      links:[["Menyu","Oshxonaning to'liq menyusi"],["Setlar","Nonushta, tushlik va assorti"],["Zallar","Uchta zal, suratlarda"]] },
+    ny:{ title:"Yangi yil", lead:"6 yoki 10 mehmonga stol. Bir mehmon uchun 600 000 so'm alkogolsiz, 750 000 so'm aroq va vino bilan.",
+      plates:["Olivye","Go'shtli tarelka","Sigara-burek","Mevalar"],
+      platesNote:"Gazaklar, salatlar, tanlov bo'yicha issiq taom, mevalar va desert",
+      more:"Menyu va dastur saytda",
+      when:"Qachon", guests:"Necha mehmon", phone:"Telefon",
+      note:"Menejer qo'ng'iroq qiladi, zal tanlaydi va stolni hisoblaydi.",
+      send:"So'rovni yuborish", fill:"Sana va mehmonlar sonini tanlang",
+      noTg:"So'rovni Telegram orqali yuborish mumkin: @retro_milliy_bot botini oching yoki qo'ng'iroq qiling: (71) 269-30-05" },
+    back:"Orqaga",
     // вкладки и разделы
     tabs:["Band qilish","Setlar","Menyu","Zallar"],
     setNames:{retro:"Retro nonushta",sytnoe:"To'yimli tong",domashnee:"Uydagidek tong",lula:"Lulya kabob",kofte:"Tovuqli kofte",assorti:"Milliy assorti",kurtoba:"Qurtoba"},
@@ -869,6 +745,19 @@ const T = {
     sendErr:"Не получилось отправить заявку. Проверьте интернет и нажмите ещё раз или позвоните: (71) 269-30-05",
     noTg:"Заявка отправляется только из Telegram: откройте бота @retro_milliy_bot или позвоните: (71) 269-30-05",
     foot:"Retro Milliy · Олтинтепа 28 · каждый день 9:00–23:00",
+    home:{ kicker:"Новый год", title:"Встречайте Новый год в Retro Milliy",
+      lead:"Праздничный стол на 6 или 10 гостей. 600 000 или 750 000 сум с гостя.",
+      ny:"Новый год: забронировать", table:"Забронировать стол",
+      links:[["Меню","Полное меню кухни"],["Сеты","Завтраки, обеды и ассорти"],["Залы","Три зала, в фотографиях"]] },
+    ny:{ title:"Новый год", lead:"Стол на 6 или 10 гостей. 600 000 сум с гостя без алкоголя, 750 000 сум с водкой и вином.",
+      plates:["Оливье","Мясная тарелка","Сигара-бурек","Фрукты"],
+      platesNote:"Закуски, салаты, горячее на выбор, фрукты и десерт",
+      more:"Меню и программа на сайте",
+      when:"Когда", guests:"Сколько гостей", phone:"Телефон",
+      note:"Менеджер позвонит, подберёт зал и посчитает стол.",
+      send:"Отправить заявку", fill:"Выберите дату и число гостей",
+      noTg:"Заявку можно отправить через Telegram: откройте бота @retro_milliy_bot или позвоните: (71) 269-30-05" },
+    back:"Назад",
     tabs:["Бронь","Сеты","Меню","Залы"],
     titles:["Забронировать стол","Сеты","Меню","Наши залы"],
     bookCta:"Забронировать стол", allSets:"Все сеты →", seatHere:"Посадить сюда",
@@ -967,6 +856,19 @@ const T = {
     sendErr:"We couldn't send your request. Check your connection and tap again, or call (71) 269-30-05",
     noTg:"Requests are sent from Telegram only: open @retro_milliy_bot or call (71) 269-30-05",
     foot:"Retro Milliy · Oltintepa 28 · every day 9:00–23:00",
+    home:{ kicker:"New Year", title:"Celebrate New Year at Retro Milliy",
+      lead:"A festive table for 6 or 10 guests. 600 000 or 750 000 UZS per guest.",
+      ny:"New Year: book", table:"Book a table",
+      links:[["Menu","The full kitchen menu"],["Sets","Breakfasts, lunches and platters"],["Halls","Three halls, in photos"]] },
+    ny:{ title:"New Year", lead:"A table for 6 or 10 guests. 600 000 UZS per guest without alcohol, 750 000 UZS with vodka and wine.",
+      plates:["Olivier","Meat platter","Sigara borek","Fruit"],
+      platesNote:"Starters, salads, a hot dish of your choice, fruit and dessert",
+      more:"Menu and programme on the website",
+      when:"When", guests:"How many guests", phone:"Phone",
+      note:"A manager will call you, find a hall and price your table.",
+      send:"Send request", fill:"Choose the date and guests",
+      noTg:"Requests go through Telegram: open @retro_milliy_bot or call (71) 269-30-05" },
+    back:"Back",
     tabs:["Booking","Sets","Menu","Halls"],
     setNames:{retro:"Retro Breakfast",sytnoe:"Hearty Morning",domashnee:"Homestyle Morning",lula:"Lyulya Kebab",kofte:"Chicken Kofte",assorti:"Milliy Platter",kurtoba:"Kurtoba"},
     titles:["Book a table","Sets","Menu","Our halls"],
@@ -1213,6 +1115,28 @@ function rememberLang(code){
 let lang = savedLang() || URL_LANG || 'uz';
 let L = T[lang];
 document.documentElement.lang = lang;
+
+// Новогодняя заявка: value уходит боту и должно совпадать с его списками
+// BQ_NY_DATES и BQ_GUESTS (booking-bot/src/i18n.mjs), подписи — для глаз гостя.
+const NY_DATES=[
+  { value:'до 20 декабря', uz:'20 dekabrgacha', ru:'До 20 декабря', en:'Before Dec 20' },
+  { value:'20–25 декабря', uz:'20–25 dekabr', ru:'20–25 декабря', en:'Dec 20–25' },
+  { value:'26–30 декабря', uz:'26–30 dekabr', ru:'26–30 декабря', en:'Dec 26–30' },
+  { value:'31 декабря', uz:'31 dekabr', ru:'31 декабря', en:'Dec 31' },
+  { value:'ещё не решили', uz:'Hali aniq emas', ru:'Ещё не решили', en:'Not sure yet' },
+];
+const NY_GUESTS=[
+  { value:'до 10', uz:'10 gacha', ru:'До 10', en:'Up to 10' },
+  { value:'11–20', uz:'11–20', ru:'11–20', en:'11–20' },
+  { value:'21–50', uz:'21–50', ru:'21–50', en:'21–50' },
+  { value:'больше 50', uz:"50 dan ko'p", ru:'Больше 50', en:'Over 50' },
+];
+const NY_PLATES=['olivie.jpg','myasnaya-tarelka.jpg','sigara-burek.jpg','frukty.jpg'];
+// bq=1 ставит бот, который сам принимает готовую новогоднюю заявку. Без него
+// (старый бот, или мини-апп открыт без параметров) ведём в выбор повода в боте.
+const BQ_FULL = P.get('bq') === '1';
+const NY_PHONE_KNOWN = KNOWN || /\d{4}/.test(P.get('ph')||'');
+const ny = { when:null, guests:null, phone:'', manual:false };
 
 // Канонические ключи уходят боту, подписи — только для глаз гостя.
 const DAY_KEYS  = ['today','tomorrow','other'];
@@ -1527,44 +1451,47 @@ const buzz=()=>{ try{ tg?.HapticFeedback?.selectionChanged(); }catch(e){} };
 const $=(id)=>document.getElementById(id);
 
 // ── вкладки ─────────────────────────────────────────────
-// Бронь — вкладка по умолчанию, то есть ноль тапов от входа. С любой другой
-// вкладки в бронь ведут два пути: полоса вкладок сверху (она липкая) и главная
-// кнопка Telegram внизу, которая там подписана «Забронировать стол».
+// Первый экран — выбор из двух действий: Новый год (главное) и стол.
+// Остальное (меню, сеты, залы, профиль) за одним переходом. Назад ведёт
+// кнопка Telegram и стрелка в верхней полосе, обе в одно место.
 const TAB_I = {book:0, sets:1, menu:2, halls:3};
-const TABS = ['book','sets','menu','halls'];
-let tab = 'book';
-// У профиля нет места в полосе вкладок и в списке titles: заголовок свой.
-const titleOf = k => k==='profile' ? L.p.title : L.titles[TAB_I[k]];
+let tab = 'home';
+const titleOf = k => k==='profile' ? L.p.title : k==='home' || k==='ny' ? '' : L.titles[TAB_I[k]];
 
+// Заголовок в полосе только у брони и профиля: у меню, сетов и залов он крупно на странице.
+const barTitleOf = k => k==='book' ? L.titles[0] : k==='profile' ? L.p.title : '';
 function renderTabs(){
-  const box=$('tabs'); box.innerHTML='';
-  TABS.forEach((k,i)=>{
-    const b=el('button',k===tab?'on':null,L.tabs[TAB_I[k]]);
-    b.onclick=()=>{ if(k!==tab){ buzz(); goTab(k); } };
-    box.appendChild(b);
-  });
   const me=$('meBtn'); if(me) me.classList.toggle('on', tab==='profile');
-  measureTabs();
 }
 function measureTabs(){
-  const h=$('tabs').offsetHeight;
+  const h=$('topbar').offsetHeight;
   if(h) document.documentElement.style.setProperty('--tabsH', h+'px');
 }
 function goTab(k, keepScroll){
   tab=k;
   document.body.className='tab-'+k;
   document.querySelectorAll('.tabpage').forEach(p=>{ p.hidden = p.dataset.tab!==k; });
+  $('topbar').hidden = k==='home';
   renderTabs();
-  $('h1').textContent = titleOf(k);
+  $('barTitle').textContent = barTitleOf(k);
+  $('stepline').hidden = k!=='book';
   if(!keepScroll) window.scrollTo(0,0);
-  if(tg){ (k!=='book' || step>1) ? tg.BackButton.show() : tg.BackButton.hide(); }
+  if(tg){ k!=='home' ? tg.BackButton.show() : tg.BackButton.hide(); }
   if(k==='menu'){ measureTabs(); syncRail(); }
   update();
 }
+function goBack(){
+  if(tab==='profile'){ closeProfile(); return; }
+  if(tab==='book' && step>1){ showStep(step-1); return; }
+  if(tab!=='home') goTab('home');
+}
+$('backBtn').onclick=()=>{ buzz(); goBack(); };
 
 // ── статический текст ───────────────────────────────────
 function renderChrome(){
-  $('h1').textContent=titleOf(tab);
+  $('barTitle').textContent = barTitleOf(tab);
+  $('backBtn').setAttribute('aria-label', L.back);
+  $('setsHead').textContent=L.titles[1]; $('menuHead').textContent=L.titles[2]; $('hallsHead').textContent=L.titles[3];
   $('sub').textContent=L.sub;
   $('l1').textContent=L.l1; $('l2').textContent=L.l2; $('l3').textContent=L.l3;
   $('l4').textContent=L.l4; $('l5').textContent=L.l5; $('l6').textContent=L.l6;
@@ -1641,7 +1568,7 @@ function renderParts(reset){
     const shut=(day==='today'||day==='tomorrow')&&closed.includes(day+'_'+k);
     if(shut){ blocked.push(L.parts[i].replace(/^\S+\s/,'').toLocaleLowerCase(lang)); return; }
     if(!freeTimes(i).length){ late=true; return; }   // эта часть дня сегодня уже прошла
-    const b=el('button','chip',L.parts[i]);
+    const b=el('button','chip wide',L.parts[i].replace(/^\S+\s/,''));
     if(s.part===k) b.classList.add('on');
     b.onclick=()=>{ buzz(); pick(parts,b); s.part=k; s.time=null; renderSlots(freeTimes(i)); update(); };
     parts.appendChild(b);
@@ -1751,49 +1678,87 @@ function withPhone(node, text){
   node.appendChild(document.createTextNode(rest));
 }
 
-// Вход в заявку на Новый год и банкет. sendData закрывает приложение, только если
-// его открыли кнопкой клавиатуры, и бот сразу показывает выбор повода. Открытое из
-// меню или по ссылке он молча пропускает: если мы всё ещё на экране, ведём в бота
-// ссылкой с меткой. В браузере работает обычная ссылка.
-function renderBanquet(){
-  const a=$('bqEntry'), link=BOT_URL+'?start=app_bq_'+lang;
-  a.href=link;
-  $('bqTitle').textContent=L.bqTitle;
-  $('bqSub').textContent=L.bqSub;
-  a.onclick=e=>{
-    if(!IN_TG) return;
-    e.preventDefault(); buzz();
-    if(a.dataset.sent) return;
-    a.dataset.sent='1';
-    try{ tg.sendData(JSON.stringify({t:'banquet', lang})); }catch(err){}
-    setTimeout(()=>{
-      delete a.dataset.sent;
-      try{ tg.openTelegramLink(link); tg.close(); }catch(err){ location.href=link; }
-    }, 1500);
-  };
+// ── первый экран ────────────────────────────────────────
+const LINK_TABS=['menu','sets','halls'];
+const LINK_PHOTOS=[DISH+'milliy-assorti-w.jpg', TH+'eda-06-retro-zavtrak.jpg', TH+'terrasa-01-neon-arki.jpg'];
+function renderHome(){
+  $('hKicker').textContent=L.home.kicker;
+  $('hTitle').textContent=L.home.title;
+  $('hLead').textContent=L.home.lead;
+  $('goNy').textContent=L.home.ny;
+  $('goBook').textContent=L.home.table;
+  $('goNy').onclick=()=>{ buzz(); openNy(); };
+  $('goBook').onclick=()=>{ buzz(); goTab('book'); };
+  const box=$('links'); box.innerHTML='';
+  LINK_TABS.forEach((k,i)=>{
+    const b=el('button','link'); b.type='button';
+    b.appendChild(lazyImg(LINK_PHOTOS[i], ''));
+    const t=el('div','t'); t.appendChild(el('b',null,L.home.links[i][0])); t.appendChild(el('span',null,L.home.links[i][1]));
+    b.appendChild(t);
+    b.onclick=()=>{ buzz(); goTab(k); };
+    box.appendChild(b);
+  });
 }
 
-// короткая лента на первом шаге брони
-function renderSets(){
-  $('lSets').textContent=L.lSets;
-  $('setsLead').textContent=L.setsLead;
-  withPhone($('setsFoot'), L.setsFoot);
-  const box=$('sets'); box.innerHTML='';
-  SETS.forEach(it=>{
-    const card=el('button','setcard'); card.type='button';
-    card.appendChild(it.photo ? lazyImg(it.photo, setName(it)) : el('div','nophoto'));
-    const inner=el('div','in');
-    if(it.hours) inner.appendChild(el('div','when',it.hours));
-    inner.appendChild(el('b',null,setName(it)));
-    if(it.tag) inner.appendChild(el('div','gift',L.setTag[it.tag]));
-    inner.appendChild(el('div','price',fmtSum(it.price)));
-    card.appendChild(inner);
-    card.onclick=()=>{ buzz(); goTab('sets'); showSet(it.id); };
-    box.appendChild(card);
+// Вход в Новый год. Бот с bq=1 принимает готовую заявку — открываем экран
+// заявки здесь. Старый бот её не поймёт: тогда, как раньше, sendData {t:'banquet'}
+// закрывает приложение и бот показывает выбор повода; открытое не кнопкой
+// клавиатуры sendData молча пропускает, и мы ведём в бота ссылкой с меткой.
+let legacySent=false;
+function openNy(){
+  if(BQ_FULL || !IN_TG){ goTab('ny'); return; }
+  if(legacySent) return;
+  legacySent=true;
+  const link=BOT_URL+'?start=app_bq_'+lang;
+  try{ tg.sendData(JSON.stringify({t:'banquet', lang})); }catch(err){}
+  setTimeout(()=>{ legacySent=false;
+    try{ tg.openTelegramLink(link); tg.close(); }catch(err){ location.href=link; } }, 1500);
+}
+
+// ── экран заявки на Новый год ───────────────────────────
+// Всё на одном экране: дата, гости, телефон (знакомому не показываем),
+// отправка — главная кнопка Telegram.
+const nyReady=()=>!!(ny.when && ny.guests && (NY_PHONE_KNOWN || phoneOk(ny.phone)));
+function nyChoice(box, list, key){
+  box.innerHTML='';
+  list.forEach((o,i)=>{
+    const b=el('button','chip'+(ny[key]===o.value?' on':''), o[lang]); b.type='button';
+    if(list.length%2 && i===list.length-1) b.classList.add('span');
+    b.onclick=()=>{ buzz(); pick(box,b); ny[key]=o.value; $('nySendErr').hidden=true; update(); };
+    box.appendChild(b);
   });
-  const more=el('button','setmore',L.allSets); more.type='button';
-  more.onclick=()=>{ buzz(); goTab('sets'); };
-  box.appendChild(more);
+}
+function renderNy(){
+  $('nyTitle').textContent=L.ny.title;
+  $('nyLead').textContent=L.ny.lead;
+  const pl=$('plates'); pl.innerHTML='';
+  NY_PLATES.forEach((f,i)=>{ const fig=el('figure','plate'); fig.appendChild(lazyImg(DISH+f, L.ny.plates[i]));
+    fig.appendChild(el('figcaption',null,L.ny.plates[i])); pl.appendChild(fig); });
+  $('platesNote').textContent=L.ny.platesNote;
+  const more=$('nyMore'); more.textContent=L.ny.more;
+  more.onclick=e=>{ if(!IN_TG || !tg.openLink) return; e.preventDefault(); try{ tg.openLink(more.href); }catch(err){ location.href=more.href; } };
+  $('lNyWhen').textContent=L.ny.when; $('lNyGuests').textContent=L.ny.guests; $('lNyPhone').textContent=L.ny.phone;
+  nyChoice($('nyWhen'), NY_DATES, 'when');
+  nyChoice($('nyGuests'), NY_GUESTS, 'guests');
+  $('nyNote').textContent=L.ny.note;
+  $('nyNoTg').hidden=IN_TG; if(!IN_TG) withPhone($('nyNoTg'), L.ny.noTg);
+  if(!$('nySendErr').hidden) withPhone($('nySendErr'), L.sendErr);
+  renderNyPhone(false);
+}
+function renderNyPhone(focus){
+  const box=$('nyPhoneBox');
+  if(NY_PHONE_KNOWN){ $('nyPhoneSection').hidden=true; return; }
+  box.innerHTML='';
+  if(ny.manual){
+    const i=el('input'); i.type='tel'; i.placeholder='+998 XX XXX XX XX'; i.inputMode='tel'; i.maxLength=24; i.autocomplete='tel';
+    i.value=ny.phone; i.oninput=e=>{ ny.phone=e.target.value.trim(); update(); };
+    box.appendChild(i); if(focus) i.focus(); return;
+  }
+  if(ny.phone){ box.appendChild(el('div','got',L.phoneGot+ny.phone)); return; }
+  const b=el('button','phone-btn',L.phoneBtn.replace(/^\S*\p{Extended_Pictographic}\S*\s*/u,'')); b.type='button';
+  b.onclick=()=>askContact(p=>{ ny.phone=p; renderNyPhone(false); update(); }, ()=>{ ny.manual=true; renderNyPhone(true); });
+  box.appendChild(b);
+  const m=el('div','hint tap',L.phoneManual); m.onclick=()=>{ ny.manual=true; renderNyPhone(true); }; box.appendChild(m);
 }
 
 // полные карточки на вкладке «Сеты»
@@ -1802,7 +1767,7 @@ function renderSets(){
 let flashed=null;
 function showSet(id){
   const card=document.getElementById('set-'+id); if(!card) return;
-  glideTo(card.getBoundingClientRect().top + window.scrollY - $('tabs').offsetHeight - 10);
+  glideTo(card.getBoundingClientRect().top + window.scrollY - $('topbar').offsetHeight - 10);
   if(flashed) flashed.classList.remove('flash');
   card.classList.add('flash'); flashed=card;
   setTimeout(()=>{ card.classList.remove('flash'); if(flashed===card) flashed=null; }, 1500);
@@ -1925,7 +1890,7 @@ function applySearch(){
 }
 $('mSearch').oninput=e=>{ mQuery=e.target.value; applySearch(); };
 
-const stickyH=()=>$('tabs').offsetHeight + ($('rail').hidden?0:$('rail').offsetHeight);
+const stickyH=()=>$('topbar').offsetHeight + ($('rail').hidden?0:$('rail').offsetHeight);
 // Своя анимация вместо scroll-behavior:smooth: в вебвью Telegram на старых
 // телефонах плавная прокрутка просто не срабатывает, и перескок по разделу
 // молча не работал. Здесь он работает везде.
@@ -1992,7 +1957,7 @@ function renderPhone(){
   if(manualPhone){ manual(false); return; }
   box.innerHTML='';
   if(s.phone){ box.appendChild(el('div','got',L.phoneGot+s.phone)); return; }
-  const b=el('button','phone-btn',L.phoneBtn);
+  const b=el('button','phone-btn',L.phoneBtn.replace(/^\S*\p{Extended_Pictographic}\S*\s*/u,''));
   b.onclick=()=>askContact(p=>{ s.phone=p; renderPhone(); update(); }, ()=>manual());
   box.appendChild(b);
   const m=el('div','hint tap',L.phoneManual);
@@ -2044,9 +2009,8 @@ function showStep(n, keepScroll){
   step=Math.min(Math.max(n,1),STEPS);
   document.querySelectorAll('.page').forEach(p=>{ p.hidden = +p.dataset.step!==step; });
   $('bar').style.width = Math.round(step/STEPS*100)+'%';
-  $('sub').hidden = step>1; // вводная фраза нужна один раз, на входе
-  $('stepline').textContent=(L.stepOf||'{n}/{m}').replace('{n}',step).replace('{m}',STEPS);
-  if(tg){ (step>1 || tab!=='book') ? tg.BackButton.show() : tg.BackButton.hide(); }
+  $('stepline').textContent=step+' / '+STEPS;
+  if(tg){ tab!=='home' ? tg.BackButton.show() : tg.BackButton.hide(); }
   if(!keepScroll) window.scrollTo(0,0);
   update();
 }
@@ -2066,7 +2030,10 @@ function update(){
   // Раньше выход стоял в начале функции, и после смены языка итог оставался
   // на прежнем языке.
   if(window.__sent){ btn.setText(L.sending); return; }
-  btn.setParams({ color:'#C9A227', text_color:'#101A26' });
+  btn.setParams({ color:'#C9A227', text_color:'#14110A' });
+  // На первом экране два действия своими кнопками: третья внизу была бы лишней.
+  if(tab==='home'){ btn.hide(); return; }
+  if(tab==='ny'){ const ok=nyReady(); btn.setText(ok ? L.ny.send : L.ny.fill); btn.show(); ok ? btn.enable() : btn.disable(); return; }
   if(tab==='profile'){ btn.setText(psent ? L.p.saving : L.p.save); btn.show();
     psent ? btn.disable() : btn.enable(); return; }
   // На сетах, меню и залах главная кнопка ведёт в бронь: оттуда она в один тап.
@@ -2105,7 +2072,7 @@ const PHONE_KNOWN=!!PH || KNOWN;
 const NAME0=(PRENAME || (who?.first_name ? [who.first_name,who.last_name].filter(Boolean).join(' ') : '')).slice(0,60);
 // Состояние формы. phone — только новый номер; пусто — номер не трогали.
 const pf={ name:NAME0, phone:'', bd:BD0, editPhone:false, manual:false, touched:{} };
-let psent=false, backTab='book', backY=0;
+let psent=false, backTab='home', backY=0;
 
 const fill=(str,o)=>str.replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null ? o[k] : m);
 // Номер для профиля проходит ту же проверку, что в брони (phoneOk: 9–15 цифр),
@@ -2271,7 +2238,7 @@ function renderPPhone(focus){
   } else if(pf.phone){
     box.appendChild(el('div','got',L.phoneGot+pf.phone));
   } else {
-    const b=el('button','phone-btn',L.phoneBtn); b.type='button';
+    const b=el('button','phone-btn',L.phoneBtn.replace(/^\S*\p{Extended_Pictographic}\S*\s*/u,'')); b.type='button';
     b.onclick=()=>askContact(p=>{ pf.phone=p; renderPPhone(); profileChanged(); }, ()=>toManual());
     box.appendChild(b);
     const m=el('div','hint tap',L.phoneManual); m.onclick=()=>toManual();
@@ -2374,7 +2341,7 @@ function renderAll(keepScroll){
   const y = keepScroll ? window.scrollY : 0;
   if(io) io.disconnect();   // прежние кадры выброшены, наблюдать за ними нечего
   renderLangbar(); renderChrome(); renderTabs();
-  renderBanquet(); renderSets(); renderSetsPage(); renderMenu(); renderZones();
+  renderHome(); renderNy(); renderSetsPage(); renderMenu(); renderZones();
   renderDays(); renderGuests(); renderHalls();
   renderParts(false);
   renderPhone(); renderProfile(); showStep(step, keepScroll);
@@ -2384,12 +2351,10 @@ function renderAll(keepScroll){
 
 if(tg){
   tg.ready(); tg.expand();
-  try{ tg.setHeaderColor('#0E1B2A'); tg.setBackgroundColor('#0E1B2A'); }catch(e){}
-  tg.BackButton.onClick(()=>{
-    if(tab==='profile'){ closeProfile(); return; }
-    if(tab!=='book'){ goTab('book'); return; }
-    if(step>1) showStep(step-1);
-  });
+  // Свой тёмный фон в любой теме Telegram: шапка и нижняя полоса в цвет страницы.
+  try{ tg.setHeaderColor('#0C141D'); tg.setBackgroundColor('#0C141D'); }catch(e){}
+  try{ tg.setBottomBarColor && tg.setBottomBarColor('#0C141D'); }catch(e){}
+  tg.BackButton.onClick(goBack);
   let sent=false;                       // заявка уходит один раз, сколько бы ни нажали
   // Заявка не ушла: возвращаем кнопку и говорим гостю, что делать.
   // Раньше при сбое сети гость навсегда оставался с «Отправляем…».
@@ -2397,17 +2362,19 @@ if(tg){
     sent=false; window.__sent=false;
     try{ tg.MainButton.hideProgress(); }catch(e){}
     try{ tg.HapticFeedback?.notificationOccurred('error'); }catch(e){}
-    const n=$('sendErr'); n.hidden=false; withPhone(n, L.sendErr);
+    const n=$(tab==='ny' ? 'nySendErr' : 'sendErr'); n.hidden=false; withPhone(n, L.sendErr);
     try{ n.scrollIntoView({block:'nearest'}); }catch(e){}
     update();
   };
   tg.MainButton.onClick(()=>{
     if(tab==='profile'){ saveProfile(); return; }
-    if(tab!=='book'){ goTab('book'); return; }
-    if(step<STEPS){ if(stepReady(step)) showStep(step+1); return; }
-    if(sent || !ready()) return;
+    if(tab==='home') return;
+    const isNy = tab==='ny';
+    if(!isNy && tab!=='book'){ goTab('book'); return; }
+    if(!isNy && step<STEPS){ if(stepReady(step)) showStep(step+1); return; }
+    if(sent || !(isNy ? nyReady() : ready())) return;
     sent=true; window.__sent=true;
-    $('sendErr').hidden=true;
+    $(isNy ? 'nySendErr' : 'sendErr').hidden=true;
     tg.MainButton.disable();
     tg.MainButton.setText(L.sending);
     try{ tg.MainButton.showProgress(true); }catch(e){}
@@ -2416,7 +2383,11 @@ if(tg){
     // Число гостей бот кладёт прямо в карточку администратору, а она всегда
     // по-русски: «больше 10» уходит русским словом, как ключи части дня и зала.
     // Раньше туда попадало «10 dan ko'p» или «more than 10».
-    const booking={ t:'table', lang, day:s.day, date:s.date, dayLabel:dayLabel(),
+    // Новогодняя заявка: те же поля, что бот собирает кнопками; code NY → карточка NY-TG.
+    // Знакомому гостю телефон не шлём: бот берёт его из профиля.
+    const booking = isNy ? { t:'banquet', lang, code:'NY', when:ny.when, guests:ny.guests,
+        phone: NY_PHONE_KNOWN ? '' : pPhoneOut(ny.phone) } :
+      { t:'table', lang, day:s.day, date:s.date, dayLabel:dayLabel(),
       part:s.part, time:s.time, guests:s.guests==='many' ? T.ru.many : s.guests,
       hall:s.hall, hallLabel:hallLabel(), name:s.name, phone:KNOWN?'':s.phone };
 
@@ -2448,7 +2419,13 @@ if(tg){
 }
 renderAll();
 // Сайт ведёт сюда кнопкой «Всё меню» с ?tab=menu: гость сразу видит меню.
-{ const startTab=P.get('tab'); if(['sets','menu','halls'].includes(startTab)) goTab(startTab); }
+// ?tab=ny|book|menu|sets|halls или startapp с тем же словом открывают нужный экран.
+// Сайт ведёт сюда кнопкой «Всё меню» с ?tab=menu.
+{ const sp=String(tg?.initDataUnsafe?.start_param||'').toLowerCase();
+  const startTab=P.get('tab') || sp.replace(/[^a-z].*$/,'');
+  if(startTab==='ny') openNy();
+  else if(['book','sets','menu','halls'].includes(startTab)) goTab(startTab);
+  else goTab('home'); }
 </script>
 </body>
 </html>
