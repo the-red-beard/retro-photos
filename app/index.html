@@ -134,23 +134,61 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none; height
 .note{border-radius:12px; padding:12px 14px; font-size:15px; color:var(--muted); margin-top:14px; background:var(--bg-2)}
 a.tel{color:var(--cream); text-decoration:underline; text-decoration-color:rgba(242,232,213,.35); text-underline-offset:3px; padding:6px 0; display:inline-block}
 
-/* ── Новый год ────────────────────────────────────────── */
-.nyhead{padding-top:6px}
-.nyhead h2{font-size:clamp(34px, 10.5vw, 44px); line-height:1.05}
-.nyhead .lead{color:var(--muted)}
-.plates{display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:18px}
-.plate{margin:0; text-align:center}
-.plate img{width:100%; aspect-ratio:1; object-fit:cover; border-radius:14px; display:block; background:var(--bg-2)}
-.plate figcaption{font-size:12.5px; line-height:1.25; color:var(--muted); margin-top:6px}
-.plates-note{font-size:14px; color:var(--muted); margin-top:12px}
-.datefield{position:relative; display:flex; align-items:center; justify-content:space-between; min-height:52px;
-  padding:0 16px; border-radius:14px; background:var(--bg-2); color:var(--cream); font-size:16px; cursor:pointer}
-.datefield::after{content:""; width:8px; height:8px; border-right:1.6px solid var(--muted); border-bottom:1.6px solid var(--muted); transform:rotate(45deg); margin-top:-4px}
-.datefield.on{background:var(--gold); color:#14110A; font-weight:600}
-.datefield.on::after{border-color:#14110A}
-.datefield input{position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; padding:0; font-size:16px; cursor:pointer; color-scheme:dark}
-.nymore{display:inline-flex; align-items:center; min-height:44px; color:var(--cream); font-size:15px;
-  text-decoration:underline; text-decoration-color:rgba(242,232,213,.35); text-underline-offset:4px; margin-top:4px}
+/* ── Новый год: фото-шапка и карточка заявки на тёплом угле ── */
+body.tab-ny{background:#171410}
+.tab-ny{--nybg:#171410; --nyc:#221E19; --nyc2:#2E2822; --nyg:#D4AF4F; --nyg2:#E8C872; --nym:#C2B6A3; --nyl:rgba(245,236,221,.12)}
+.tab-ny .topbar{display:none}
+.nyhero{position:relative; height:330px; margin:0 calc(-1 * var(--pad)); overflow:hidden}
+.nyhero img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 30%}
+.nyhero::after{content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(23,20,16,.25) 0%, rgba(23,20,16,0) 30%, rgba(23,20,16,.78) 76%, #171410 100%)}
+.nyhero .in{position:absolute; z-index:2; left:var(--pad); right:var(--pad); bottom:4px}
+.nyhero .kicker{color:var(--nyg2)}
+.nyhero h2{font-size:clamp(30px, 9.4vw, 38px); line-height:1.06; margin-top:6px}
+.nyprice{display:flex; gap:20px; margin-top:10px}
+.nyprice div{font-size:13px; color:var(--nym); line-height:1.3}
+.nyprice b{display:block; font-family:"Playfair Display",Georgia,serif; font-size:21px; font-weight:600; color:var(--cream)}
+.nyback{position:absolute; z-index:3; top:10px; left:8px; width:44px; height:44px; border:0; border-radius:50%;
+  background:rgba(0,0,0,.38); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); cursor:pointer; display:flex; align-items:center; justify-content:center}
+.nyback::before{content:""; width:10px; height:10px; border-left:2px solid #fff; border-bottom:2px solid #fff; transform:rotate(45deg); margin-left:4px}
+.nycard{margin:18px -6px 8px; padding:22px 18px 20px; border-radius:24px;
+  background:linear-gradient(180deg,#26211B,#1D1915); box-shadow:inset 0 1px 0 rgba(232,200,114,.35), 0 20px 40px -20px #000}
+.nycard section{margin-top:0}
+.nycard section+section{margin-top:24px}
+.nycard .q{font-family:"Playfair Display",Georgia,serif; font-weight:600; font-size:21px; margin:0 0 12px}
+.nydays{display:flex; gap:8px; overflow-x:auto; margin:0 -18px; padding:2px 18px 4px; scrollbar-width:none; scroll-snap-type:x proximity}
+.nydays::-webkit-scrollbar{display:none}
+.nyday{flex:0 0 auto; width:58px; height:66px; border:0; border-radius:14px; background:var(--nyc2); color:var(--cream);
+  box-shadow:inset 0 0 0 1px var(--nyl); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; cursor:pointer; scroll-snap-align:center}
+.nyday small{font-size:12px; color:var(--nym); text-transform:uppercase; letter-spacing:.04em}
+.nyday b{font-size:20px; font-weight:600}
+.nyday.wide{width:auto; padding:0 16px; font-size:15px; font-weight:500}
+.nyday.on{background:var(--nyg); box-shadow:none; color:#1A150C}
+.nyday.on small{color:#3A2E14}
+.nyguests{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+.nyguests .chip{min-height:52px; padding:0 4px; background:var(--nyc2); box-shadow:inset 0 0 0 1px var(--nyl); font-size:15px; font-weight:500}
+.nyguests .chip.on{background:rgba(212,175,79,.10); box-shadow:inset 0 0 0 2px var(--nyg); color:var(--nyg2); font-weight:600}
+.tab-ny .phone-btn{display:flex; align-items:center; gap:10px; text-align:left; background:var(--nyc2); box-shadow:inset 0 0 0 1px var(--nyl); min-height:54px}
+.tab-ny .phone-btn::before{content:""; flex:none; width:22px; height:22px; border-radius:50%;
+  background:#2AABEE url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M5 11.5l12.5-5c.6-.2 1.1.1.9.9l-2.1 10c-.1.6-.6.8-1.1.5l-3.2-2.4-1.6 1.5c-.2.2-.4.3-.7.3l.2-3.3 6-5.4c.3-.2-.1-.4-.4-.2l-7.4 4.7-3.2-1c-.7-.2-.7-.7.1-1z'/%3E%3C/svg%3E") center/16px no-repeat}
+.tab-ny .phone-btn span{margin-left:auto; color:var(--nym); font-size:14px; font-weight:400}
+.tab-ny .got, .tab-ny input[type=tel]{background:var(--nyc2); box-shadow:inset 0 0 0 1px var(--nyl)}
+.tab-ny input[type=tel]:focus{box-shadow:inset 0 0 0 1.5px var(--nyg)}
+.tab-ny .hint.tap{color:var(--cream)}
+.tab-ny .note{background:var(--nyc2); color:var(--nym)}
+.nysend{display:flex; align-items:center; justify-content:center; width:100%; min-height:58px; margin-top:24px; border:0; border-radius:16px;
+  font-size:17px; font-weight:600; cursor:pointer; background:linear-gradient(180deg,#E6C463,#C99F36); color:#1A150C;
+  box-shadow:0 10px 30px -10px rgba(212,175,79,.55); transition:transform .08s ease}
+.nysend:active{transform:scale(.985)}
+/* Неактивная: аккуратная обводка вместо грязно-жёлтой заливки */
+.nysend:disabled{background:transparent; color:var(--nym); box-shadow:inset 0 0 0 1px rgba(232,200,114,.35); cursor:default}
+.nyguests .chip, .tab-ny .phone-btn{white-space:nowrap}
+@media (max-width:359px){
+  .nyguests{grid-template-columns:1fr 1fr}
+  .tab-ny .phone-btn span{display:none}
+  .nysend{font-size:16px}
+}
+.nynote{font-size:14px; color:var(--nym); text-align:center; margin-top:12px}
 
 /* ── сеты, меню, залы ─────────────────────────────────── */
 .pagehead{font-size:clamp(28px, 8.6vw, 36px); line-height:1.1; margin-top:8px}
@@ -296,27 +334,24 @@ input.bad{box-shadow:inset 0 0 0 1.5px var(--err)}
 
 <!-- ── Новый год: дата, гости, телефон, одна кнопка ─────── -->
 <div class="tabpage" data-tab="ny" hidden>
-  <div class="nyhead">
-    <h2 id="nyTitle"></h2>
-    <p class="lead" id="nyLead"></p>
-    <div class="plates" id="plates"></div>
-    <div class="plates-note" id="platesNote"></div>
+  <div class="nyhero">
+    <img src="../img/ny-zal-shary.jpg" alt="" fetchpriority="high">
+    <button class="nyback" id="nyBack" type="button"></button>
+    <div class="in">
+      <div class="kicker" id="nyKicker"></div>
+      <h2 id="nyTitle"></h2>
+      <div class="nyprice" id="nyPrice"></div>
+    </div>
   </div>
-  <section>
-    <div class="label" id="lNyWhen"></div>
-    <div id="nyWhen"></div>
-  </section>
-  <section>
-    <div class="label" id="lNyGuests"></div>
-    <div class="grid2" id="nyGuests"></div>
-  </section>
-  <section id="nyPhoneSection">
-    <div class="label" id="lNyPhone"></div>
-    <div id="nyPhoneBox"></div>
-  </section>
-  <div class="note" id="nyNote"></div>
-  <div class="note" id="nyNoTg" hidden></div>
-  <div class="note" id="nySendErr" hidden></div>
+  <div class="nycard">
+    <section><div class="q" id="lNyWhen"></div><div class="nydays" id="nyWhen"></div></section>
+    <section><div class="q" id="lNyGuests"></div><div class="nyguests" id="nyGuests"></div></section>
+    <section id="nyPhoneSection"><div class="q" id="lNyPhone"></div><div id="nyPhoneBox"></div></section>
+    <div class="note" id="nyNoTg" hidden></div>
+    <div class="note" id="nySendErr" hidden></div>
+    <button class="nysend" id="nySend" type="button"></button>
+    <div class="nynote" id="nyNote"></div>
+  </div>
 </div>
 
 <!-- ── бронь стола ───────────────────────────────────── -->
@@ -489,13 +524,13 @@ const T = {
       lead:"6 yoki 10 mehmonga bayram dasturxoni. Bir mehmon uchun 600 000 yoki 750 000 so'm.",
       ny:"Yangi yil: band qilish", table:"Stol band qilish",
       links:[["Menyu","Oshxonaning to'liq menyusi"],["Setlar","Nonushta, tushlik va assorti"],["Zallar","Uchta zal, suratlarda"]] },
-    ny:{ title:"Yangi yil", lead:"6 yoki 10 mehmonga stol. Bir mehmon uchun 600 000 so'm alkogolsiz, 750 000 so'm aroq va vino bilan.",
+    ny:{ kicker:"Yangi yil · Retro Milliy", priceA:"so'm, bir mehmon uchun", priceB:"aroq va vino bilan", tel:"Telegramdan raqam", telAlt:"yoki yozing", title:"6 yoki 10 mehmonga bayram dasturxoni", lead:"6 yoki 10 mehmonga stol. Bir mehmon uchun 600 000 so'm alkogolsiz, 750 000 so'm aroq va vino bilan.",
       plates:["Olivye","Go'shtli tarelka","Sigara-burek","Mevalar"],
       platesNote:"Gazaklar, salatlar, tanlov bo'yicha issiq taom, mevalar va desert",
       pick:"Kunni tanlang", undecided:"Hali aniq emas",
-      when:"Qachon", guests:"Necha mehmon", phone:"Telefon",
+      when:"Qaysi kun", guests:"Necha mehmon", phone:"Telefon",
       note:"Menejer qo'ng'iroq qiladi, zal tanlaydi va stolni hisoblaydi.",
-      send:"So'rovni yuborish", fill:"Sana va mehmonlar sonini tanlang",
+      send:"So'rovni yuborish", fill:"Kun va mehmonlarni tanlang",
       noTg:"So'rovni Telegram orqali yuborish mumkin: @retro_milliy_bot botini oching yoki qo'ng'iroq qiling: (71) 269-30-05" },
     back:"Orqaga",
     // вкладки и разделы
@@ -757,13 +792,13 @@ const T = {
       lead:"Праздничный стол на 6 или 10 гостей. 600 000 или 750 000 сум с гостя.",
       ny:"Новый год: забронировать", table:"Забронировать стол",
       links:[["Меню","Полное меню кухни"],["Сеты","Завтраки, обеды и ассорти"],["Залы","Три зала, в фотографиях"]] },
-    ny:{ title:"Новый год", lead:"Стол на 6 или 10 гостей. 600 000 сум с гостя без алкоголя, 750 000 сум с водкой и вином.",
+    ny:{ kicker:"Новый год · Retro Milliy", priceA:"сум с гостя", priceB:"с водкой и вином", tel:"Номер из Telegram", telAlt:"или ввести", title:"Праздничный стол на 6 или 10 гостей", lead:"Стол на 6 или 10 гостей. 600 000 сум с гостя без алкоголя, 750 000 сум с водкой и вином.",
       plates:["Оливье","Мясная тарелка","Сигара-бурек","Фрукты"],
       platesNote:"Закуски, салаты, горячее на выбор, фрукты и десерт",
       pick:"Выберите день", undecided:"Ещё не решили",
-      when:"Когда", guests:"Сколько гостей", phone:"Телефон",
+      when:"Какой день", guests:"Сколько гостей", phone:"Телефон",
       note:"Менеджер позвонит, подберёт зал и посчитает стол.",
-      send:"Отправить заявку", fill:"Выберите дату и число гостей",
+      send:"Отправить заявку", fill:"Выберите день и гостей",
       noTg:"Заявку можно отправить через Telegram: откройте бота @retro_milliy_bot или позвоните: (71) 269-30-05" },
     back:"Назад",
     tabs:["Бронь","Сеты","Меню","Залы"],
@@ -868,13 +903,13 @@ const T = {
       lead:"A festive table for 6 or 10 guests. 600 000 or 750 000 UZS per guest.",
       ny:"New Year: book", table:"Book a table",
       links:[["Menu","The full kitchen menu"],["Sets","Breakfasts, lunches and platters"],["Halls","Three halls, in photos"]] },
-    ny:{ title:"New Year", lead:"A table for 6 or 10 guests. 600 000 UZS per guest without alcohol, 750 000 UZS with vodka and wine.",
+    ny:{ kicker:"New Year · Retro Milliy", priceA:"UZS per guest", priceB:"with vodka and wine", tel:"Number from Telegram", telAlt:"or type it", title:"A festive table for 6 or 10 guests", lead:"A table for 6 or 10 guests. 600 000 UZS per guest without alcohol, 750 000 UZS with vodka and wine.",
       plates:["Olivier","Meat platter","Sigara borek","Fruit"],
       platesNote:"Starters, salads, a hot dish of your choice, fruit and dessert",
       pick:"Choose a day", undecided:"Not sure yet",
-      when:"When", guests:"How many guests", phone:"Phone",
+      when:"Which day", guests:"How many guests", phone:"Phone",
       note:"A manager will call you, find a hall and price your table.",
-      send:"Send request", fill:"Choose the date and guests",
+      send:"Send request", fill:"Choose a day and guests",
       noTg:"Requests go through Telegram: open @retro_milliy_bot or call (71) 269-30-05" },
     back:"Back",
     tabs:["Booking","Sets","Menu","Halls"],
@@ -1136,7 +1171,7 @@ const NY_GUESTS=[
   { value:'до 10', uz:'10 gacha', ru:'До 10', en:'Up to 10' },
   { value:'11–20', uz:'11–20', ru:'11–20', en:'11–20' },
   { value:'21–50', uz:'21–50', ru:'21–50', en:'21–50' },
-  { value:'больше 50', uz:"50 dan ko'p", ru:'Больше 50', en:'Over 50' },
+  { value:'больше 50', uz:'50+', ru:'50+', en:'50+' },
 ];
 const NY_PLATES=['olivie.jpg','myasnaya-tarelka.jpg','sigara-burek.jpg','frukty.jpg'];
 const NY_PHONE_KNOWN = KNOWN || /\d{4}/.test(P.get('ph')||'');
@@ -1490,6 +1525,7 @@ function goBack(){
   if(tab!=='home') goTab('home');
 }
 $('backBtn').onclick=()=>{ buzz(); goBack(); };
+$('nyBack').onclick=()=>{ buzz(); goBack(); };
 
 // ── статический текст ───────────────────────────────────
 function renderChrome(){
@@ -1719,29 +1755,28 @@ function nyRange(){
 }
 const nyDayLabel=(iso,lg)=>{ const d=+iso.slice(8,10), m=T[lg].p.months[+iso.slice(5,7)-1];
   return lg==='en' ? m.slice(0,3)+' '+d : d+' '+m; };
+const NY_WD={ uz:['Ya','Du','Se','Ch','Pa','Ju','Sh'], ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'], en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] };
+// Дни декабря лентой: с сегодняшнего по 31-е (или только вечера из NY_EVENINGS) и «Ещё не решили».
+function nyDays(){
+  const {min,max}=nyRange();
+  if(NY_EVENINGS.length) return NY_EVENINGS.filter(d=>d>=min && d<=max);
+  const out=[]; for(let d=+min.slice(8,10); d<=31; d++) out.push(min.slice(0,8)+String(d).padStart(2,'0'));
+  return out;
+}
 function renderNyWhen(){
   const box=$('nyWhen'); box.innerHTML='';
   const choose=(date, undecided)=>{ ny.date=date; ny.undecided=undecided; $('nySendErr').hidden=true; buzz(); renderNyWhen(); update(); };
-  const g=el('div','grid2');
-  if(NY_EVENINGS.length){
-    const {min}=nyRange();
-    NY_EVENINGS.filter(d=>d>=min).forEach(d=>{
-      const b=el('button','chip'+(ny.date===d?' on':''), nyDayLabel(d,lang)); b.type='button';
-      b.onclick=()=>choose(d,false); g.appendChild(b); });
-  } else {
-    // Своё поле поверх системного календаря: пустой input type=date в iOS не
-    // показывает подсказку, а кнопка с текстом «Выберите день» понятна сразу.
-    const {min,max}=nyRange();
-    const f=el('label','datefield span'+(ny.date?' on':''));
-    f.appendChild(el('span',null, ny.date ? nyDayLabel(ny.date,lang) : L.ny.pick));
-    const i=el('input'); i.type='date'; i.min=min; i.max=max; i.value=ny.date; i.setAttribute('aria-label', L.ny.pick);
-    i.onchange=()=>{ const v=i.value; if(v && v>=min && v<=max) choose(v,false); };
-    f.onclick=e=>{ if(e.target!==i){ try{ i.showPicker && i.showPicker(); }catch(err){} } };
-    f.appendChild(i); g.appendChild(f);
-  }
-  const u=el('button','chip span'+(ny.undecided?' on':''), L.ny.undecided); u.type='button';
-  u.onclick=()=>choose('',true); g.appendChild(u);
-  box.appendChild(g);
+  let sel=null;
+  nyDays().forEach(iso=>{
+    const wd=new Date(iso+'T12:00:00Z').getUTCDay();
+    const b=el('button','nyday'+(ny.date===iso?' on':'')); b.type='button';
+    b.setAttribute('aria-label', nyDayLabel(iso,lang));
+    b.appendChild(el('small',null,NY_WD[lang][wd])); b.appendChild(el('b',null,String(+iso.slice(8,10))));
+    b.onclick=()=>choose(iso,false); box.appendChild(b); if(ny.date===iso) sel=b;
+  });
+  const u=el('button','nyday wide'+(ny.undecided?' on':''), L.ny.undecided); u.type='button';
+  u.onclick=()=>choose('',true); box.appendChild(u); if(ny.undecided) sel=u;
+  if(sel) requestAnimationFrame(()=>{ box.scrollLeft=sel.offsetLeft-box.clientWidth/2+sel.offsetWidth/2; });
 }
 function nyChoice(box, list, key){
   box.innerHTML='';
@@ -1753,12 +1788,11 @@ function nyChoice(box, list, key){
   });
 }
 function renderNy(){
+  $('nyKicker').textContent=L.ny.kicker;
   $('nyTitle').textContent=L.ny.title;
-  $('nyLead').textContent=L.ny.lead;
-  const pl=$('plates'); pl.innerHTML='';
-  NY_PLATES.forEach((f,i)=>{ const fig=el('figure','plate'); fig.appendChild(lazyImg(DISH+f, L.ny.plates[i]));
-    fig.appendChild(el('figcaption',null,L.ny.plates[i])); pl.appendChild(fig); });
-  $('platesNote').textContent=L.ny.platesNote;
+  const pr=$('nyPrice'); pr.innerHTML='';
+  [['600\u00a0000',L.ny.priceA],['750\u00a0000',L.ny.priceB]].forEach(([n,t])=>{ const d=el('div'); d.appendChild(el('b',null,n)); d.appendChild(document.createTextNode(t)); pr.appendChild(d); });
+  $('nyBack').setAttribute('aria-label', L.back);
   $('lNyWhen').textContent=L.ny.when; $('lNyGuests').textContent=L.ny.guests; $('lNyPhone').textContent=L.ny.phone;
   renderNyWhen();
   nyChoice($('nyGuests'), NY_GUESTS, 'guests');
@@ -1777,10 +1811,10 @@ function renderNyPhone(focus){
     box.appendChild(i); if(focus) i.focus(); return;
   }
   if(ny.phone){ box.appendChild(el('div','got',L.phoneGot+ny.phone)); return; }
-  const b=el('button','phone-btn',L.phoneBtn.replace(/^\S*\p{Extended_Pictographic}\S*\s*/u,'')); b.type='button';
+  const b=el('button','phone-btn'); b.type='button';
+  b.appendChild(document.createTextNode(L.ny.tel)); b.appendChild(el('span',null,L.ny.telAlt));
   b.onclick=()=>askContact(p=>{ ny.phone=p; renderNyPhone(false); update(); }, ()=>{ ny.manual=true; renderNyPhone(true); });
   box.appendChild(b);
-  const m=el('div','hint tap',L.phoneManual); m.onclick=()=>{ ny.manual=true; renderNyPhone(true); }; box.appendChild(m);
 }
 
 // полные карточки на вкладке «Сеты»
@@ -2037,7 +2071,14 @@ function showStep(n, keepScroll){
   update();
 }
 
+function updateNySend(){
+  const b=$('nySend'); if(!b) return;
+  const ok=nyReady();
+  b.textContent = window.__sent ? L.sending : (ok ? L.ny.send : L.ny.fill);
+  b.disabled = !ok || !!window.__sent || !IN_TG;
+}
 function update(){
+  updateNySend();
   const dl=dayLabel();
   const rows=[[L.kWhen, dl&&s.time?dl+', '+s.time:''],
     [L.kGuests, guestsLabel()||''], [L.kHall, hallLabel()||''],
@@ -2055,7 +2096,8 @@ function update(){
   btn.setParams({ color:'#C9A227', text_color:'#14110A' });
   // На первом экране два действия своими кнопками: третья внизу была бы лишней.
   if(tab==='home'){ btn.hide(); return; }
-  if(tab==='ny'){ const ok=nyReady(); btn.setText(ok ? L.ny.send : L.ny.fill); btn.show(); ok ? btn.enable() : btn.disable(); return; }
+  // На экране Нового года кнопка своя, в карточке под формой: внизу Telegram её нет.
+  if(tab==='ny'){ btn.hide(); return; }
   if(tab==='profile'){ btn.setText(psent ? L.p.saving : L.p.save); btn.show();
     psent ? btn.disable() : btn.enable(); return; }
   // На сетах, меню и залах главная кнопка ведёт в бронь: оттуда она в один тап.
@@ -2388,7 +2430,7 @@ if(tg){
     try{ n.scrollIntoView({block:'nearest'}); }catch(e){}
     update();
   };
-  tg.MainButton.onClick(()=>{
+  const mainAction=()=>{
     if(tab==='profile'){ saveProfile(); return; }
     if(tab==='home') return;
     const isNy = tab==='ny';
@@ -2439,7 +2481,9 @@ if(tg){
       return;
     }
     viaSendData();
-  });
+  };
+  tg.MainButton.onClick(mainAction);
+  $('nySend').onclick=()=>{ buzz(); mainAction(); };
 }
 renderAll();
 // Сайт ведёт сюда кнопкой «Всё меню» с ?tab=menu: гость сразу видит меню.
