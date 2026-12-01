@@ -143,6 +143,12 @@ a.tel{color:var(--cream); text-decoration:underline; text-decoration-color:rgba(
 .plate img{width:100%; aspect-ratio:1; object-fit:cover; border-radius:14px; display:block; background:var(--bg-2)}
 .plate figcaption{font-size:12.5px; line-height:1.25; color:var(--muted); margin-top:6px}
 .plates-note{font-size:14px; color:var(--muted); margin-top:12px}
+.datefield{position:relative; display:flex; align-items:center; justify-content:space-between; min-height:52px;
+  padding:0 16px; border-radius:14px; background:var(--bg-2); color:var(--cream); font-size:16px; cursor:pointer}
+.datefield::after{content:""; width:8px; height:8px; border-right:1.6px solid var(--muted); border-bottom:1.6px solid var(--muted); transform:rotate(45deg); margin-top:-4px}
+.datefield.on{background:var(--gold); color:#14110A; font-weight:600}
+.datefield.on::after{border-color:#14110A}
+.datefield input{position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; padding:0; font-size:16px; cursor:pointer; color-scheme:dark}
 .nymore{display:inline-flex; align-items:center; min-height:44px; color:var(--cream); font-size:15px;
   text-decoration:underline; text-decoration-color:rgba(242,232,213,.35); text-underline-offset:4px; margin-top:4px}
 
@@ -295,11 +301,10 @@ input.bad{box-shadow:inset 0 0 0 1.5px var(--err)}
     <p class="lead" id="nyLead"></p>
     <div class="plates" id="plates"></div>
     <div class="plates-note" id="platesNote"></div>
-    <a class="nymore" id="nyMore" href="https://retro-milliy.uz/new-year" target="_blank" rel="noopener"></a>
   </div>
   <section>
     <div class="label" id="lNyWhen"></div>
-    <div class="grid2" id="nyWhen"></div>
+    <div id="nyWhen"></div>
   </section>
   <section>
     <div class="label" id="lNyGuests"></div>
@@ -484,7 +489,7 @@ const T = {
     ny:{ title:"Yangi yil", lead:"6 yoki 10 mehmonga stol. Bir mehmon uchun 600 000 so'm alkogolsiz, 750 000 so'm aroq va vino bilan.",
       plates:["Olivye","Go'shtli tarelka","Sigara-burek","Mevalar"],
       platesNote:"Gazaklar, salatlar, tanlov bo'yicha issiq taom, mevalar va desert",
-      more:"Menyu va dastur saytda",
+      pick:"Kunni tanlang", undecided:"Hali aniq emas",
       when:"Qachon", guests:"Necha mehmon", phone:"Telefon",
       note:"Menejer qo'ng'iroq qiladi, zal tanlaydi va stolni hisoblaydi.",
       send:"So'rovni yuborish", fill:"Sana va mehmonlar sonini tanlang",
@@ -752,7 +757,7 @@ const T = {
     ny:{ title:"Новый год", lead:"Стол на 6 или 10 гостей. 600 000 сум с гостя без алкоголя, 750 000 сум с водкой и вином.",
       plates:["Оливье","Мясная тарелка","Сигара-бурек","Фрукты"],
       platesNote:"Закуски, салаты, горячее на выбор, фрукты и десерт",
-      more:"Меню и программа на сайте",
+      pick:"Выберите день", undecided:"Ещё не решили",
       when:"Когда", guests:"Сколько гостей", phone:"Телефон",
       note:"Менеджер позвонит, подберёт зал и посчитает стол.",
       send:"Отправить заявку", fill:"Выберите дату и число гостей",
@@ -863,7 +868,7 @@ const T = {
     ny:{ title:"New Year", lead:"A table for 6 or 10 guests. 600 000 UZS per guest without alcohol, 750 000 UZS with vodka and wine.",
       plates:["Olivier","Meat platter","Sigara borek","Fruit"],
       platesNote:"Starters, salads, a hot dish of your choice, fruit and dessert",
-      more:"Menu and programme on the website",
+      pick:"Choose a day", undecided:"Not sure yet",
       when:"When", guests:"How many guests", phone:"Phone",
       note:"A manager will call you, find a hall and price your table.",
       send:"Send request", fill:"Choose the date and guests",
@@ -1116,15 +1121,14 @@ let lang = savedLang() || URL_LANG || 'uz';
 let L = T[lang];
 document.documentElement.lang = lang;
 
-// Новогодняя заявка: value уходит боту и должно совпадать с его списками
-// BQ_NY_DATES и BQ_GUESTS (booking-bot/src/i18n.mjs), подписи — для глаз гостя.
-const NY_DATES=[
-  { value:'до 20 декабря', uz:'20 dekabrgacha', ru:'До 20 декабря', en:'Before Dec 20' },
-  { value:'20–25 декабря', uz:'20–25 dekabr', ru:'20–25 декабря', en:'Dec 20–25' },
-  { value:'26–30 декабря', uz:'26–30 dekabr', ru:'26–30 декабря', en:'Dec 26–30' },
-  { value:'31 декабря', uz:'31 dekabr', ru:'31 декабря', en:'Dec 31' },
-  { value:'ещё не решили', uz:'Hali aniq emas', ru:'Ещё не решили', en:'Not sure yet' },
-];
+// Новогодняя заявка: число гостей уходит значением из списка бота BQ_GUESTS
+// (bots/booking/src/i18n.mjs), день — датой ГГГГ-12-ДД, подписи только для глаз гостя.
+// Даты новогодних вечеров ещё не утверждены (уточнение Амира 01.12.2026): гость
+// выбирает любой день декабря. Когда даты появятся, впишите их сюда в виде
+// 'ГГГГ-ММ-ДД' — вместо календаря появятся кнопки вечеров, бот ничего менять не нужно.
+const NY_EVENINGS=[];
+// «Ещё не решили» уходит боту этим же словом: оно есть в его списке BQ_NY_DATES.
+const NY_UNDECIDED='ещё не решили';
 const NY_GUESTS=[
   { value:'до 10', uz:'10 gacha', ru:'До 10', en:'Up to 10' },
   { value:'11–20', uz:'11–20', ru:'11–20', en:'11–20' },
@@ -1136,7 +1140,7 @@ const NY_PLATES=['olivie.jpg','myasnaya-tarelka.jpg','sigara-burek.jpg','frukty.
 // (старый бот, или мини-апп открыт без параметров) ведём в выбор повода в боте.
 const BQ_FULL = P.get('bq') === '1';
 const NY_PHONE_KNOWN = KNOWN || /\d{4}/.test(P.get('ph')||'');
-const ny = { when:null, guests:null, phone:'', manual:false };
+const ny = { date:'', undecided:false, guests:null, phone:'', manual:false };
 
 // Канонические ключи уходят боту, подписи — только для глаз гостя.
 const DAY_KEYS  = ['today','tomorrow','other'];
@@ -1718,7 +1722,38 @@ function openNy(){
 // ── экран заявки на Новый год ───────────────────────────
 // Всё на одном экране: дата, гости, телефон (знакомому не показываем),
 // отправка — главная кнопка Telegram.
-const nyReady=()=>!!(ny.when && ny.guests && (NY_PHONE_KNOWN || phoneOk(ny.phone)));
+const nyReady=()=>!!((ny.date || ny.undecided) && ny.guests && (NY_PHONE_KNOWN || phoneOk(ny.phone)));
+// Декабрь этого года по Ташкенту, с сегодняшнего дня (раньше декабря — с первого).
+function nyRange(){
+  const today=tashNow(0).iso, y=today.slice(0,4), first=y+'-12-01';
+  return { min: today>first ? today : first, max: y+'-12-31' };
+}
+const nyDayLabel=(iso,lg)=>{ const d=+iso.slice(8,10), m=T[lg].p.months[+iso.slice(5,7)-1];
+  return lg==='en' ? m.slice(0,3)+' '+d : d+' '+m; };
+function renderNyWhen(){
+  const box=$('nyWhen'); box.innerHTML='';
+  const choose=(date, undecided)=>{ ny.date=date; ny.undecided=undecided; $('nySendErr').hidden=true; buzz(); renderNyWhen(); update(); };
+  const g=el('div','grid2');
+  if(NY_EVENINGS.length){
+    const {min}=nyRange();
+    NY_EVENINGS.filter(d=>d>=min).forEach(d=>{
+      const b=el('button','chip'+(ny.date===d?' on':''), nyDayLabel(d,lang)); b.type='button';
+      b.onclick=()=>choose(d,false); g.appendChild(b); });
+  } else {
+    // Своё поле поверх системного календаря: пустой input type=date в iOS не
+    // показывает подсказку, а кнопка с текстом «Выберите день» понятна сразу.
+    const {min,max}=nyRange();
+    const f=el('label','datefield span'+(ny.date?' on':''));
+    f.appendChild(el('span',null, ny.date ? nyDayLabel(ny.date,lang) : L.ny.pick));
+    const i=el('input'); i.type='date'; i.min=min; i.max=max; i.value=ny.date; i.setAttribute('aria-label', L.ny.pick);
+    i.onchange=()=>{ const v=i.value; if(v && v>=min && v<=max) choose(v,false); };
+    f.onclick=e=>{ if(e.target!==i){ try{ i.showPicker && i.showPicker(); }catch(err){} } };
+    f.appendChild(i); g.appendChild(f);
+  }
+  const u=el('button','chip span'+(ny.undecided?' on':''), L.ny.undecided); u.type='button';
+  u.onclick=()=>choose('',true); g.appendChild(u);
+  box.appendChild(g);
+}
 function nyChoice(box, list, key){
   box.innerHTML='';
   list.forEach((o,i)=>{
@@ -1735,10 +1770,8 @@ function renderNy(){
   NY_PLATES.forEach((f,i)=>{ const fig=el('figure','plate'); fig.appendChild(lazyImg(DISH+f, L.ny.plates[i]));
     fig.appendChild(el('figcaption',null,L.ny.plates[i])); pl.appendChild(fig); });
   $('platesNote').textContent=L.ny.platesNote;
-  const more=$('nyMore'); more.textContent=L.ny.more;
-  more.onclick=e=>{ if(!IN_TG || !tg.openLink) return; e.preventDefault(); try{ tg.openLink(more.href); }catch(err){ location.href=more.href; } };
   $('lNyWhen').textContent=L.ny.when; $('lNyGuests').textContent=L.ny.guests; $('lNyPhone').textContent=L.ny.phone;
-  nyChoice($('nyWhen'), NY_DATES, 'when');
+  renderNyWhen();
   nyChoice($('nyGuests'), NY_GUESTS, 'guests');
   $('nyNote').textContent=L.ny.note;
   $('nyNoTg').hidden=IN_TG; if(!IN_TG) withPhone($('nyNoTg'), L.ny.noTg);
@@ -2385,7 +2418,9 @@ if(tg){
     // Раньше туда попадало «10 dan ko'p» или «more than 10».
     // Новогодняя заявка: те же поля, что бот собирает кнопками; code NY → карточка NY-TG.
     // Знакомому гостю телефон не шлём: бот берёт его из профиля.
-    const booking = isNy ? { t:'banquet', lang, code:'NY', when:ny.when, guests:ny.guests,
+    // when — для глаз менеджера и для старой проверки бота, date — сам день.
+    const booking = isNy ? { t:'banquet', lang, code:'NY',
+        when: ny.date ? nyDayLabel(ny.date,'ru') : NY_UNDECIDED, date: ny.date, guests:ny.guests,
         phone: NY_PHONE_KNOWN ? '' : pPhoneOut(ny.phone) } :
       { t:'table', lang, day:s.day, date:s.date, dayLabel:dayLabel(),
       part:s.part, time:s.time, guests:s.guests==='many' ? T.ru.many : s.guests,
